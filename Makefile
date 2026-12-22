@@ -1,0 +1,95 @@
+# =============================================================================
+# 2026-2027 Güz İşletim Sistemleri Dersi Dönem Projesi - Makefile
+# Çoklu İş Parçacıklı Üretici-Tüketici ve Kilitlenme (Deadlock) Tespit Sistemi
+# =============================================================================
+
+# Derleyici ve derleme bayrakları (Saf C11 + POSIX pthread, tüm uyarılar açık)
+CC       := gcc
+CFLAGS   := -Wall -Wextra -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -pthread -Icommon -Isrc
+LDFLAGS  := -pthread
+
+# Hata ayıklama modu için: make DEBUG=1
+ifdef DEBUG
+CFLAGS   := -Wall -Wextra -std=c11 -D_POSIX_C_SOURCE=200809L -g -O0 -pthread -Icommon -Isrc
+endif
+
+# Çıktı çalıştırılabilir dosya adı (.gitignore içindeki *.out kuralıyla uyumlu)
+TARGET   := uretici_tuketici.out
+
+# Kaynak dosyaları, başlık dosyaları ve nesne dosyaları
+SRCS     := src/main.c \
+            src/producer.c \
+            src/consumer.c \
+            src/deadlock.c \
+            common/utils.c
+
+HEADERS  := common/utils.h
+OBJS     := $(SRCS:.c=.o)
+
+# Deney yapılandırma dosyaları ve çıktı dizini
+CFG_DIR  := configs
+LOG_DIR  := logs
+
+CFG_D1   := $(CFG_DIR)/deney1_dusuk_yuk.cfg
+CFG_D2   := $(CFG_DIR)/deney2_yuksek_yuk.cfg
+CFG_D3   := $(CFG_DIR)/deney3_kilitlenme.cfg
+CFG_D4   := $(CFG_DIR)/deney4_darbogaz.cfg
+CFG_D5   := $(CFG_DIR)/deney5_dongusel_bagimlilik.cfg
+
+# Varsayılan hedef: projeyi derler
+.PHONY: all clean clean-logs distclean deney1 deney2 deney3 deney4 deney5 deneyler yardim
+
+all: $(TARGET)
+
+# Nesne dosyalarını bağlayarak çalıştırılabilir dosyayı oluşturur
+$(TARGET): $(OBJS)
+	$(CC) $(OBJS) -o $(TARGET) $(LDFLAGS)
+
+# Her bir .c dosyasını karşılık gelen .o nesne dosyasına derler
+%.o: %.c $(HEADERS)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Log dizininin var olduğundan emin olur
+$(LOG_DIR):
+	mkdir -p $(LOG_DIR)
+
+# 5 deney için tekil çalıştırma hedefleri (her biri 60 saniye sürer)
+deney1: $(TARGET) | $(LOG_DIR)
+	./$(TARGET) $(CFG_D1)
+
+deney2: $(TARGET) | $(LOG_DIR)
+	./$(TARGET) $(CFG_D2)
+
+deney3: $(TARGET) | $(LOG_DIR)
+	./$(TARGET) $(CFG_D3)
+
+deney4: $(TARGET) | $(LOG_DIR)
+	./$(TARGET) $(CFG_D4)
+
+deney5: $(TARGET) | $(LOG_DIR)
+	./$(TARGET) $(CFG_D5)
+
+# Tüm deneyleri sırayla çalıştırır
+deneyler: deney1 deney2 deney3 deney4 deney5
+
+# Derleme çıktılarını (.o ve çalıştırılabilir dosya) temizler
+clean:
+	rm -f $(OBJS) $(TARGET)
+
+# Üretilen log ve CSV çıktılarını temizler
+clean-logs:
+	rm -f $(LOG_DIR)/*.log $(LOG_DIR)/*.csv
+
+# Hem derleme çıktılarını hem de log/CSV dosyalarını temizler
+distclean: clean clean-logs
+
+# Kullanılabilir hedefleri listeler
+yardim:
+	@echo "Kullanım:"
+	@echo "  make              : Projeyi derler ($(TARGET))"
+	@echo "  make DEBUG=1      : Hata ayıklama sembolleriyle derler (-g -O0)"
+	@echo "  make deney1..5    : İlgili deneyi çalıştırır"
+	@echo "  make deneyler     : 5 deneyin tamamını sırayla çalıştırır"
+	@echo "  make clean        : Nesne dosyalarını ve çalıştırılabilir dosyayı siler"
+	@echo "  make clean-logs   : logs/ altındaki .log ve .csv dosyalarını siler"
+	@echo "  make distclean    : Tüm derleme ve log çıktılarını siler"
