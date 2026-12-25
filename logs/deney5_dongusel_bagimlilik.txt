@@ -20,17 +20,17 @@ Is Parcaciklari    : 12 (Uretici: 2, Tuketici: 10)
   - A > C10 (10 ms)
 ============================================================
 Deney 'deney5_dongusel_bagimlilik' calisiyor (hedef sure: 60 saniye)...
-[23:53:46.341 | +000.204s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#1, dugum=2, bloke=12): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[02:01:08.052 | +000.406s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#1, dugum=2, bloke=12): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
 ============================================================
 Performans Ozeti          : deney5_dongusel_bagimlilik
-Gecen Sure                : 60.071 saniye
-Toplam Uretilen Oge       : 3 (Verim: 0.05 oge/sn)
-Toplam Tuketilen Oge      : 3 (Verim: 0.05 oge/sn)
-Kilit Alma / Cekisme      : 14 / 1
-Toplam Bekleme Sayisi     : 12
-Ortalama Bekleme Suresi   : 40041.0426 ms
-Toplam Bloke Olma Suresi  : 480476.708 ms
-Kilitlenme Sayisi/Sikligi : 1 (0.999 / dk, 0.01665 / sn)
+Gecen Sure                : 60.041 saniye
+Toplam Uretilen Oge       : 21 (Verim: 0.35 oge/sn)
+Toplam Tuketilen Oge      : 21 (Verim: 0.35 oge/sn)
+Kilit Alma / Cekisme      : 50 / 11
+Toplam Bekleme Sayisi     : 38
+Ortalama Bekleme Suresi   : 18937.5011 ms
+Toplam Bloke Olma Suresi  : 719625.041 ms
+Kilitlenme Sayisi/Sikligi : 1 (0.999 / dk, 0.01666 / sn)
 Bloke Is Parcacigi Sayisi : 12
 ============================================================
 Cikti Dosyalari:

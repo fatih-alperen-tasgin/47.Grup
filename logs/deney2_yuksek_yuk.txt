@@ -29,13 +29,13 @@ Is Parcaciklari    : 20 (Uretici: 10, Tuketici: 10)
 Deney 'deney2_yuksek_yuk' calisiyor (hedef sure: 60 saniye)...
 ============================================================
 Performans Ozeti          : deney2_yuksek_yuk
-Gecen Sure                : 60.047 saniye
-Toplam Uretilen Oge       : 58593 (Verim: 975.79 oge/sn)
-Toplam Tuketilen Oge      : 58575 (Verim: 975.49 oge/sn)
-Kilit Alma / Cekisme      : 117168 / 3889
-Toplam Bekleme Sayisi     : 4078
-Ortalama Bekleme Suresi   : 1.3025 ms
-Toplam Bloke Olma Suresi  : 89.822 ms
+Gecen Sure                : 60.019 saniye
+Toplam Uretilen Oge       : 58348 (Verim: 972.16 oge/sn)
+Toplam Tuketilen Oge      : 58342 (Verim: 972.06 oge/sn)
+Kilit Alma / Cekisme      : 116690 / 5706
+Toplam Bekleme Sayisi     : 6670
+Ortalama Bekleme Suresi   : 1.2863 ms
+Toplam Bloke Olma Suresi  : 8579.699 ms
 Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
 Bloke Is Parcacigi Sayisi : 0
 ============================================================

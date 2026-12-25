@@ -9,6 +9,7 @@
 #define UTILS_H
 
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <time.h>
@@ -49,20 +50,21 @@ typedef struct {
     int okuma_indis;                      /* Sonraki okuma indisi */
 
     pthread_mutex_t kilit;                /* Karsilikli dislama kilidi */
+    pthread_mutex_t metrik_kilidi;        /* Kilit cekisme/bekleme metriklerini kilitlenmeden bagimsiz korur */
     pthread_cond_t dolu_degil;            /* Tamponda bos yer oldugunu bildirir */
     pthread_cond_t bos_degil;             /* Tamponda oge oldugunu bildirir */
 
     /* Kilit ve bekleme metrikleri (kilit altinda guncellenir) */
     unsigned long toplam_uretilen;        /* Tampona eklenen toplam oge */
     unsigned long toplam_tuketilen;       /* Tampondan cekilen toplam oge */
-    unsigned long kilit_alma_sayisi;      /* Toplam kilit edinim sayisi */
+    atomic_ulong kilit_alma_sayisi;       /* Toplam kilit edinim sayisi */
     unsigned long kilit_cekisme_sayisi;   /* Aninda alinamayan kilit sayisi */
     unsigned long uretici_bekleme_sayisi; /* Dolu tampon nedeniyle bekleme sayisi */
     unsigned long tuketici_bekleme_sayisi;/* Bos tampon nedeniyle bekleme sayisi */
     double toplam_kilit_bekleme_ms;       /* Kilit beklerken gecen sure (ms) */
     double toplam_kosul_bekleme_ms;       /* Kosul degiskeninde bloke sure (ms) */
 
-    int sahip_is_parcacigi;               /* Kilidi tutan is parcacigi ID (-1: yok) */
+    atomic_int sahip_is_parcacigi;        /* Kilidi tutan is parcacigi ID (-1: yok) */
 } Tampon;
 
 /* Dinamik tampon listesi (mutex/cond adres kararliligi icin isaretci dizisi) */
@@ -205,11 +207,11 @@ void tampon_listesi_uyandir_hepsi(TamponListesi *liste);
 /* Tum tamponlari ve liste bellegini serbest birakir */
 void tampon_listesi_yok_et(TamponListesi *liste);
 
-/* Tampon kilidini alir ve cekisme/bekleme metriklerini gunceller */
-int tampon_kilitle(Tampon *tampon, int is_parcacigi_id, double *bekleme_ms_cikti);
-
 /* Tampon kilidini serbest birakir */
 int tampon_kilit_birak(Tampon *tampon);
+
+/* Kilit cekisme sayisini ve bekleme suresini kilitlenmeden bagimsiz kaydeder */
+void tampon_kilit_bekleme_kaydet(Tampon *tampon, double bekleme_ms);
 
 /* Kilit eldeyken tampona oge ekler (tampon doluysa SONUC_DOLU doner) */
 int tampon_ekle_kilitsiz(Tampon *tampon, int deger);
@@ -217,13 +219,21 @@ int tampon_ekle_kilitsiz(Tampon *tampon, int deger);
 /* Kilit eldeyken tampondan oge cikarir (tampon bossa SONUC_BOS doner) */
 int tampon_cikar_kilitsiz(Tampon *tampon, int *deger_cikti);
 
-/* Bloklayici oge ekleme (tampon doluysa kosul degiskeninde bekler) */
-int tampon_ekle(Tampon *tampon, int deger, const volatile int *durdur_bayragi,
-                int is_parcacigi_id, double *bekleme_ms_cikti);
+/* ============================================================================
+ * Bekleme Kaydi Yardimcilari
+ * ============================================================================ */
 
-/* Bloklayici oge cikarma (tampon bossa kosul degiskeninde bekler) */
-int tampon_cikar(Tampon *tampon, int *deger_cikti, const volatile int *durdur_bayragi,
-                 int is_parcacigi_id, double *bekleme_ms_cikti);
+/* Kilitlenme izleme kaydini kimlik ve ad bilgileriyle ilklendirir */
+void bekleme_kaydi_ilklendir(BeklemeKaydi *kayit,
+                             pthread_mutex_t *kilit,
+                             const IsParcacigiTanimi *tanim);
+
+/* Kilitlenme izleme kaydinin anlik tutulan/beklenen tampon durumunu gunceller */
+void bekleme_kaydi_guncelle(BeklemeKaydi *kayit,
+                            pthread_mutex_t *kilit,
+                            int tutulan_indis,
+                            int beklenen_indis,
+                            int bloke_mi);
 
 /* ============================================================================
  * Yapilandirma (.cfg) Ayristirici Fonksiyonlari
@@ -274,8 +284,17 @@ double zaman_simdi_ms(void);
 /* Iki timespec arasindaki farki milisaniye cinsinden hesaplar */
 double zaman_farki_ms(const struct timespec *baslangic, const struct timespec *bitis);
 
+/* Durdurma bayragini acquire bellek sirasiyla guvenli okur (1: durduruldu, 0: devam) */
+int durdurma_bayragi_oku(atomic_int *durdur_bayragi);
+
+/* Durdurma bayragini release bellek sirasiyla guvenli ayarlar */
+void durdurma_bayragi_ayarla(atomic_int *durdur_bayragi, int deger);
+
 /* Durdurma bayragini gozeterek belirtilen milisaniye kadar bekler */
-void milisaniye_bekle(int ms, const volatile int *durdur_bayragi);
+void milisaniye_bekle(int ms, atomic_int *durdur_bayragi);
+
+/* CLOCK_MONOTONIC uzerinden kosul degiskeni icin mutlak zaman asimi hesaplar */
+int kosul_zaman_asimi_hesapla(struct timespec *hedef, long ek_ms);
 
 /* ============================================================================
  * Metrik Hesaplama ve CSV Yazici Fonksiyonlari

@@ -28,7 +28,7 @@ extern int uretici_baslat(pthread_t *tid,
                           const IsParcacigiTanimi *tanim,
                           TamponListesi *tamponlar,
                           LogYoneticisi *log,
-                          const volatile int *durdur_bayragi,
+                          atomic_int *durdur_bayragi,
                           BeklemeKaydi *bekleme_kaydi,
                           pthread_mutex_t *bekleme_kilidi);
 
@@ -37,7 +37,7 @@ extern int tuketici_baslat(pthread_t *tid,
                            const IsParcacigiTanimi *tanim,
                            TamponListesi *tamponlar,
                            LogYoneticisi *log,
-                           const volatile int *durdur_bayragi,
+                           atomic_int *durdur_bayragi,
                            BeklemeKaydi *bekleme_kaydi,
                            pthread_mutex_t *bekleme_kilidi);
 
@@ -48,7 +48,7 @@ extern int kilitlenme_izleyici_baslat(pthread_t *tid,
                                       int kayit_sayisi,
                                       pthread_mutex_t *bekleme_kilidi,
                                       LogYoneticisi *log,
-                                      const volatile int *durdur_bayragi,
+                                      atomic_int *durdur_bayragi,
                                       int tarama_araligi_ms,
                                       unsigned long *kilitlenme_sayisi_cikti,
                                       int *bloke_sayisi_cikti);
@@ -59,13 +59,13 @@ extern int kilitlenme_izleyici_baslat(pthread_t *tid,
 
 static volatile sig_atomic_t g_sinyal_yakalandi = 0;
 static volatile sig_atomic_t g_son_sinyal = 0;
-static volatile int g_durdur_bayragi = 0;
+static atomic_int g_durdur_bayragi = 0;
 
 /* Async-signal-safe sinyal isleyici: yalnizca durdurma bayraklarini isaretler */
 static void sinyal_isleyici(int sinyal_no) {
     g_son_sinyal = (sig_atomic_t)sinyal_no;
     g_sinyal_yakalandi = 1;
-    g_durdur_bayragi = 1;
+    atomic_store_explicit(&g_durdur_bayragi, 1, memory_order_relaxed);
 }
 
 /* SIGINT ve SIGTERM sinyallerini guvenli kapanis isleyicisine baglar */
@@ -198,7 +198,7 @@ static void is_parcaciklarini_durdur_ve_bekle(TamponListesi *tamponlar,
                                               LogYoneticisi *log) {
     int i;
 
-    g_durdur_bayragi = 1;
+    durdurma_bayragi_ayarla(&g_durdur_bayragi, 1);
 
     /* Once izleyiciyi sonlandir ki son tarama bloke sayisi korunabilsin */
     if (izleyici_baslatildi) {
@@ -280,7 +280,7 @@ int main(int argc, char *argv[]) {
     /* 2) SIGINT ve SIGTERM sinyal isleyicilerini kur */
     g_sinyal_yakalandi = 0;
     g_son_sinyal = 0;
-    g_durdur_bayragi = 0;
+    durdurma_bayragi_ayarla(&g_durdur_bayragi, 0);
 
     if (sinyal_isleyicilerini_kur() != SONUC_BASARILI) {
         fprintf(stderr, "[HATA] Sinyal isleyicileri kurulamadi (%s).\n",
@@ -415,7 +415,7 @@ int main(int argc, char *argv[]) {
 
     /* 10) t:<sure_sn> dolana veya SIGINT/SIGTERM gelene kadar monotonic bekle */
     hedef_sure_sn = (double)yap.sure_sn;
-    while (!g_durdur_bayragi && !g_sinyal_yakalandi) {
+    while (!durdurma_bayragi_oku(&g_durdur_bayragi) && !g_sinyal_yakalandi) {
         double simdi_gecen = zaman_simdi_sn() - baslangic_sn;
         if (simdi_gecen >= hedef_sure_sn) {
             break;

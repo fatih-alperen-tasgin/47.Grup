@@ -13,13 +13,13 @@ Is Parcaciklari    : 4 (Uretici: 2, Tuketici: 2)
 Deney 'deney1_dusuk_yuk' calisiyor (hedef sure: 60 saniye)...
 ============================================================
 Performans Ozeti          : deney1_dusuk_yuk
-Gecen Sure                : 60.032 saniye
-Toplam Uretilen Oge       : 11545 (Verim: 192.31 oge/sn)
-Toplam Tuketilen Oge      : 11540 (Verim: 192.23 oge/sn)
-Kilit Alma / Cekisme      : 23085 / 576
-Toplam Bekleme Sayisi     : 932
-Ortalama Bekleme Suresi   : 1.1164 ms
-Toplam Bloke Olma Suresi  : 211.841 ms
+Gecen Sure                : 60.016 saniye
+Toplam Uretilen Oge       : 11501 (Verim: 191.63 oge/sn)
+Toplam Tuketilen Oge      : 11501 (Verim: 191.63 oge/sn)
+Kilit Alma / Cekisme      : 23002 / 567
+Toplam Bekleme Sayisi     : 845
+Ortalama Bekleme Suresi   : 1.1243 ms
+Toplam Bloke Olma Suresi  : 950.023 ms
 Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
 Bloke Is Parcacigi Sayisi : 0
 ============================================================

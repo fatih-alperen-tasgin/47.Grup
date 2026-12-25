@@ -24,15 +24,13 @@
 #define URETICI_SIRA_MODULO     1000000UL
 #define KILIT_BEKLEME_ILK_MS    1L
 #define KILIT_BEKLEME_MAKS_MS   10L
-#define SANIYE_BASINA_NS        1000000000L
-#define MILISANIYE_BASINA_NS    1000000L
 
 /* Uretici is parcacigina aktarilan calisma baglami */
 typedef struct {
     const IsParcacigiTanimi *tanim;     /* Uretici yapilandirma tanimi */
     TamponListesi *tamponlar;           /* Paylasilan dinamik tampon listesi */
     LogYoneticisi *log;                 /* Thread-safe log yoneticisi */
-    const volatile int *durdur_bayragi; /* Temiz kapanis durdurma bayragi */
+    atomic_int *durdur_bayragi;          /* Temiz kapanis durdurma bayragi */
     BeklemeKaydi *bekleme_kaydi;        /* Kilitlenme izleme kaydi (opsiyonel) */
     pthread_mutex_t *bekleme_kilidi;    /* Bekleme kaydi kilidi (opsiyonel) */
     unsigned long uretilen_sayisi;      /* Bu ureticinin urettigi toplam oge */
@@ -45,102 +43,6 @@ typedef struct {
 /* ============================================================================
  * Ic Yardimci Fonksiyonlar
  * ============================================================================ */
-
-/* Durdurma bayraginin etkin olup olmadigini guvenli bicimde kontrol eder */
-static int durduruldu_mu(const volatile int *durdur_bayragi) {
-    if (durdur_bayragi == NULL) {
-        return 0;
-    }
-    return (*durdur_bayragi != 0);
-}
-
-/* CLOCK_MONOTONIC uzerinden kosul degiskeni icin mutlak zaman asimi hesaplar */
-static int kosul_zaman_asimi_hesapla(struct timespec *hedef, long ek_ms) {
-    if (hedef == NULL || ek_ms < 0L) {
-        return SONUC_HATA;
-    }
-
-    if (clock_gettime(CLOCK_MONOTONIC, hedef) != 0) {
-        return SONUC_HATA;
-    }
-
-    hedef->tv_sec += ek_ms / 1000L;
-    hedef->tv_nsec += (ek_ms % 1000L) * MILISANIYE_BASINA_NS;
-    if (hedef->tv_nsec >= SANIYE_BASINA_NS) {
-        hedef->tv_sec += 1;
-        hedef->tv_nsec -= SANIYE_BASINA_NS;
-    }
-
-    return SONUC_BASARILI;
-}
-
-/* Goreli nanosleep ile duvar saati kaymalarindan bagimsiz kisa bekleme yapar */
-static void kilit_icin_kisa_bekle(long ms, const volatile int *durdur_bayragi) {
-    struct timespec istek;
-    struct timespec kalan;
-
-    if (ms <= 0L || durduruldu_mu(durdur_bayragi)) {
-        return;
-    }
-
-    istek.tv_sec = ms / 1000L;
-    istek.tv_nsec = (ms % 1000L) * MILISANIYE_BASINA_NS;
-
-    while (nanosleep(&istek, &kalan) == -1 && errno == EINTR) {
-        if (durduruldu_mu(durdur_bayragi)) {
-            return;
-        }
-        istek = kalan;
-    }
-}
-
-/* Kilitlenme izleme kaydini kimlik ve ad bilgileriyle ilklendirir */
-static void bekleme_kaydi_ilklendir(BeklemeKaydi *kayit,
-                                    pthread_mutex_t *kilit,
-                                    const IsParcacigiTanimi *tanim) {
-    if (kayit == NULL || tanim == NULL) {
-        return;
-    }
-
-    if (kilit != NULL && pthread_mutex_lock(kilit) != 0) {
-        return;
-    }
-
-    kayit->is_parcacigi_id = tanim->kimlik;
-    snprintf(kayit->ad, sizeof(kayit->ad), "%s", tanim->ad);
-    kayit->tutulan_tampon_indis = -1;
-    kayit->beklenen_tampon_indis = -1;
-    kayit->bekleme_baslangic_ms = 0.0;
-    kayit->bloke_mi = 0;
-
-    if (kilit != NULL) {
-        (void)pthread_mutex_unlock(kilit);
-    }
-}
-
-/* Kilitlenme izleme kaydinin anlik tutulan/beklenen tampon durumunu gunceller */
-static void bekleme_kaydi_guncelle(BeklemeKaydi *kayit,
-                                   pthread_mutex_t *kilit,
-                                   int tutulan_indis,
-                                   int beklenen_indis,
-                                   int bloke_mi) {
-    if (kayit == NULL) {
-        return;
-    }
-
-    if (kilit != NULL && pthread_mutex_lock(kilit) != 0) {
-        return;
-    }
-
-    kayit->tutulan_tampon_indis = tutulan_indis;
-    kayit->beklenen_tampon_indis = beklenen_indis;
-    kayit->bloke_mi = (bloke_mi != 0) ? 1 : 0;
-    kayit->bekleme_baslangic_ms = (bloke_mi != 0) ? zaman_simdi_ms() : 0.0;
-
-    if (kilit != NULL) {
-        (void)pthread_mutex_unlock(kilit);
-    }
-}
 
 /* Tasma korumali, uretici kimligi ve sira numarasina dayali tamsayi uretir */
 static int uretilecek_deger_hesapla(int kimlik, unsigned long sira) {
@@ -173,8 +75,8 @@ static int uretici_tampon_kilitle(Tampon *tampon,
     /* Once beklemeden kilidi dene */
     durum = pthread_mutex_trylock(&tampon->kilit);
     if (durum == 0) {
-        tampon->kilit_alma_sayisi++;
-        tampon->sahip_is_parcacigi = arg->tanim->kimlik;
+        (void)atomic_fetch_add_explicit(&tampon->kilit_alma_sayisi, 1UL, memory_order_relaxed);
+        atomic_store_explicit(&tampon->sahip_is_parcacigi, arg->tanim->kimlik, memory_order_release);
         bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
                                tampon_indis, -1, 0);
         log_yaz(arg->log, LOG_KILIT_ALMA, arg->tanim->ad,
@@ -200,9 +102,9 @@ static int uretici_tampon_kilitle(Tampon *tampon,
     {
         long bekleme_adimi_ms = KILIT_BEKLEME_ILK_MS;
 
-        while (!durduruldu_mu(arg->durdur_bayragi)) {
-            kilit_icin_kisa_bekle(bekleme_adimi_ms, arg->durdur_bayragi);
-            if (durduruldu_mu(arg->durdur_bayragi)) {
+        while (!durdurma_bayragi_oku(arg->durdur_bayragi)) {
+            milisaniye_bekle((int)bekleme_adimi_ms, arg->durdur_bayragi);
+            if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
                 break;
             }
 
@@ -214,10 +116,9 @@ static int uretici_tampon_kilitle(Tampon *tampon,
                     bekleme_ms = 0.0;
                 }
 
-                tampon->kilit_cekisme_sayisi++;
-                tampon->toplam_kilit_bekleme_ms += bekleme_ms;
-                tampon->kilit_alma_sayisi++;
-                tampon->sahip_is_parcacigi = arg->tanim->kimlik;
+                tampon_kilit_bekleme_kaydet(tampon, bekleme_ms);
+                (void)atomic_fetch_add_explicit(&tampon->kilit_alma_sayisi, 1UL, memory_order_relaxed);
+                atomic_store_explicit(&tampon->sahip_is_parcacigi, arg->tanim->kimlik, memory_order_release);
 
                 bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
                                        tampon_indis, -1, 0);
@@ -254,6 +155,9 @@ static int uretici_tampon_kilitle(Tampon *tampon,
     if (bekleme_ms < 0.0) {
         bekleme_ms = 0.0;
     }
+
+    /* Kilitlenme nedeniyle kilit alinamadan cikildiginda bekleme suresi kaybolmasin */
+    tampon_kilit_bekleme_kaydet(tampon, bekleme_ms);
 
     bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi, -1, -1, 0);
     if (bekleme_ms_cikti != NULL) {
@@ -299,7 +203,7 @@ static int uretici_oge_ekle(Tampon *hedef,
         struct timespec son_zaman;
         double gecen_ms;
 
-        if (durduruldu_mu(arg->durdur_bayragi)) {
+        if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
             (void)tampon_kilit_birak(hedef);
             bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
                                    -1, -1, 0);
@@ -323,7 +227,7 @@ static int uretici_oge_ekle(Tampon *hedef,
         bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
                                -1, hedef_indis, 1);
         (void)zaman_anlik_al(&bekle_bas);
-        hedef->sahip_is_parcacigi = -1;
+        atomic_store_explicit(&hedef->sahip_is_parcacigi, -1, memory_order_release);
 
         /* utils.c kosul degiskenleri CLOCK_MONOTONIC ile ilklendirildiginden ayni saati kullan */
         if (kosul_zaman_asimi_hesapla(&son_zaman,
@@ -334,7 +238,7 @@ static int uretici_oge_ekle(Tampon *hedef,
             (void)pthread_cond_wait(&hedef->dolu_degil, &hedef->kilit);
         }
 
-        hedef->sahip_is_parcacigi = arg->tanim->kimlik;
+        atomic_store_explicit(&hedef->sahip_is_parcacigi, arg->tanim->kimlik, memory_order_release);
         (void)zaman_anlik_al(&bekle_bit);
 
         gecen_ms = zaman_farki_ms(&bekle_bas, &bekle_bit);
@@ -348,7 +252,7 @@ static int uretici_oge_ekle(Tampon *hedef,
     }
 
     /* Uyanma sonrasi durdurma bayragi etkinlestiyse eklemeden temiz cik */
-    if (durduruldu_mu(arg->durdur_bayragi)) {
+    if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
         (void)tampon_kilit_birak(hedef);
         bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi, -1, -1, 0);
         log_yaz(arg->log, LOG_KILIT_BIRAKMA, arg->tanim->ad,
@@ -471,7 +375,7 @@ void *uretici_is_parcacigi(void *veri) {
             hedef->ad, hedef->kapasite, aralik_ms);
 
     /* Durdurma bayragi etkinlesene kadar belirli aralikla tamsayi uret */
-    while (!durduruldu_mu(arg->durdur_bayragi)) {
+    while (!durdurma_bayragi_oku(arg->durdur_bayragi)) {
         int deger;
         int sonuc;
         double bekleme_ms = 0.0;
@@ -495,7 +399,7 @@ void *uretici_is_parcacigi(void *veri) {
 
         arg->uretilen_sayisi++;
 
-        if (durduruldu_mu(arg->durdur_bayragi)) {
+        if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
             break;
         }
 
@@ -531,7 +435,7 @@ int uretici_baslat(pthread_t *tid,
                    const IsParcacigiTanimi *tanim,
                    TamponListesi *tamponlar,
                    LogYoneticisi *log,
-                   const volatile int *durdur_bayragi,
+                   atomic_int *durdur_bayragi,
                    BeklemeKaydi *bekleme_kaydi,
                    pthread_mutex_t *bekleme_kilidi) {
     UreticiArguman *arg;

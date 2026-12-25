@@ -215,7 +215,7 @@ static void deney_adi_cikar(const char *dosya_yolu, char *hedef, size_t hedef_bo
 }
 
 /* Monotonic saate ek_ms ekleyerek zaman asimi hedefini hesaplar */
-static int kosul_zaman_asimi_hesapla(struct timespec *hedef, long ek_ms) {
+int kosul_zaman_asimi_hesapla(struct timespec *hedef, long ek_ms) {
     if (hedef == NULL || ek_ms < 0) {
         return SONUC_HATA;
     }
@@ -242,6 +242,7 @@ static void tampon_tek_yok_et(Tampon *tampon) {
 
     (void)pthread_cond_destroy(&tampon->dolu_degil);
     (void)pthread_cond_destroy(&tampon->bos_degil);
+    (void)pthread_mutex_destroy(&tampon->metrik_kilidi);
     (void)pthread_mutex_destroy(&tampon->kilit);
 
     free(tampon->veriler);
@@ -298,7 +299,23 @@ double zaman_farki_ms(const struct timespec *baslangic, const struct timespec *b
     return (fark_sn * 1000.0) + (fark_ns / 1000000.0);
 }
 
-void milisaniye_bekle(int ms, const volatile int *durdur_bayragi) {
+int durdurma_bayragi_oku(atomic_int *durdur_bayragi) {
+    if (durdur_bayragi == NULL) {
+        return 0;
+    }
+
+    return (atomic_load_explicit(durdur_bayragi, memory_order_acquire) != 0);
+}
+
+void durdurma_bayragi_ayarla(atomic_int *durdur_bayragi, int deger) {
+    if (durdur_bayragi == NULL) {
+        return;
+    }
+
+    atomic_store_explicit(durdur_bayragi, (deger != 0) ? 1 : 0, memory_order_release);
+}
+
+void milisaniye_bekle(int ms, atomic_int *durdur_bayragi) {
     int kalan_ms;
 
     if (ms <= 0) {
@@ -311,7 +328,7 @@ void milisaniye_bekle(int ms, const volatile int *durdur_bayragi) {
         struct timespec istek;
         struct timespec kalan;
 
-        if (durdur_bayragi != NULL && *durdur_bayragi != 0) {
+        if (durdurma_bayragi_oku(durdur_bayragi)) {
             return;
         }
 
@@ -320,7 +337,7 @@ void milisaniye_bekle(int ms, const volatile int *durdur_bayragi) {
         istek.tv_nsec = (long)(dilim_ms % 1000) * 1000000L;
 
         while (nanosleep(&istek, &kalan) == -1 && errno == EINTR) {
-            if (durdur_bayragi != NULL && *durdur_bayragi != 0) {
+            if (durdurma_bayragi_oku(durdur_bayragi)) {
                 return;
             }
             istek = kalan;
@@ -423,7 +440,8 @@ int tampon_listesi_ekle(TamponListesi *liste, const char *ad, int kapasite) {
 
     metin_kopyala(yeni->ad, sizeof(yeni->ad), ad);
     yeni->kapasite = kapasite;
-    yeni->sahip_is_parcacigi = -1;
+    atomic_init(&yeni->kilit_alma_sayisi, 0UL);
+    atomic_init(&yeni->sahip_is_parcacigi, -1);
 
     if (pthread_mutex_init(&yeni->kilit, NULL) != 0) {
         free(yeni->veriler);
@@ -431,7 +449,15 @@ int tampon_listesi_ekle(TamponListesi *liste, const char *ad, int kapasite) {
         return SONUC_HATA;
     }
 
+    if (pthread_mutex_init(&yeni->metrik_kilidi, NULL) != 0) {
+        pthread_mutex_destroy(&yeni->kilit);
+        free(yeni->veriler);
+        free(yeni);
+        return SONUC_HATA;
+    }
+
     if (pthread_condattr_init(&kosul_ozellik) != 0) {
+        pthread_mutex_destroy(&yeni->metrik_kilidi);
         pthread_mutex_destroy(&yeni->kilit);
         free(yeni->veriler);
         free(yeni);
@@ -441,6 +467,7 @@ int tampon_listesi_ekle(TamponListesi *liste, const char *ad, int kapasite) {
     /* Kosul degiskeni zaman asimlarini CLOCK_MONOTONIC ile senkronize et */
     if (pthread_condattr_setclock(&kosul_ozellik, CLOCK_MONOTONIC) != 0) {
         pthread_condattr_destroy(&kosul_ozellik);
+        pthread_mutex_destroy(&yeni->metrik_kilidi);
         pthread_mutex_destroy(&yeni->kilit);
         free(yeni->veriler);
         free(yeni);
@@ -449,6 +476,7 @@ int tampon_listesi_ekle(TamponListesi *liste, const char *ad, int kapasite) {
 
     if (pthread_cond_init(&yeni->dolu_degil, &kosul_ozellik) != 0) {
         pthread_condattr_destroy(&kosul_ozellik);
+        pthread_mutex_destroy(&yeni->metrik_kilidi);
         pthread_mutex_destroy(&yeni->kilit);
         free(yeni->veriler);
         free(yeni);
@@ -458,6 +486,7 @@ int tampon_listesi_ekle(TamponListesi *liste, const char *ad, int kapasite) {
     if (pthread_cond_init(&yeni->bos_degil, &kosul_ozellik) != 0) {
         pthread_cond_destroy(&yeni->dolu_degil);
         pthread_condattr_destroy(&kosul_ozellik);
+        pthread_mutex_destroy(&yeni->metrik_kilidi);
         pthread_mutex_destroy(&yeni->kilit);
         free(yeni->veriler);
         free(yeni);
@@ -538,50 +567,25 @@ void tampon_listesi_yok_et(TamponListesi *liste) {
     liste->kapasite = 0;
 }
 
-int tampon_kilitle(Tampon *tampon, int is_parcacigi_id, double *bekleme_ms_cikti) {
-    int durum;
-    double bekleme_ms = 0.0;
-
+/*
+ * metrik_kilidi bir yaprak kilittir; baska kilit beklenmez.
+ * Boylece tampon->kilit kilitlenme nedeniyle alinamasa bile bekleme ve
+ * cekisme sayaclari guvenli bicimde guncellenebilir.
+ */
+void tampon_kilit_bekleme_kaydet(Tampon *tampon, double bekleme_ms) {
     if (tampon == NULL) {
-        return SONUC_HATA;
+        return;
     }
 
-    if (bekleme_ms_cikti != NULL) {
-        *bekleme_ms_cikti = 0.0;
+    if (bekleme_ms < 0.0) {
+        bekleme_ms = 0.0;
     }
 
-    /* Once beklemeden kilidi dene; doluysa cekisme ve bekleme suresini olc */
-    durum = pthread_mutex_trylock(&tampon->kilit);
-    if (durum == EBUSY) {
-        struct timespec baslangic;
-        struct timespec bitis;
-
-        zaman_anlik_al(&baslangic);
-        durum = pthread_mutex_lock(&tampon->kilit);
-        if (durum != 0) {
-            return SONUC_HATA;
-        }
-        zaman_anlik_al(&bitis);
-
-        bekleme_ms = zaman_farki_ms(&baslangic, &bitis);
-        if (bekleme_ms < 0.0) {
-            bekleme_ms = 0.0;
-        }
-
+    if (pthread_mutex_lock(&tampon->metrik_kilidi) == 0) {
         tampon->kilit_cekisme_sayisi++;
         tampon->toplam_kilit_bekleme_ms += bekleme_ms;
-    } else if (durum != 0) {
-        return SONUC_HATA;
+        (void)pthread_mutex_unlock(&tampon->metrik_kilidi);
     }
-
-    tampon->kilit_alma_sayisi++;
-    tampon->sahip_is_parcacigi = is_parcacigi_id;
-
-    if (bekleme_ms_cikti != NULL) {
-        *bekleme_ms_cikti = bekleme_ms;
-    }
-
-    return SONUC_BASARILI;
 }
 
 int tampon_kilit_birak(Tampon *tampon) {
@@ -589,7 +593,7 @@ int tampon_kilit_birak(Tampon *tampon) {
         return SONUC_HATA;
     }
 
-    tampon->sahip_is_parcacigi = -1;
+    atomic_store_explicit(&tampon->sahip_is_parcacigi, -1, memory_order_release);
     if (pthread_mutex_unlock(&tampon->kilit) != 0) {
         return SONUC_HATA;
     }
@@ -640,147 +644,56 @@ int tampon_cikar_kilitsiz(Tampon *tampon, int *deger_cikti) {
     return SONUC_BASARILI;
 }
 
-int tampon_ekle(Tampon *tampon, int deger, const volatile int *durdur_bayragi,
-                int is_parcacigi_id, double *bekleme_ms_cikti) {
-    double kilit_bekleme_ms = 0.0;
-    double kosul_bekleme_ms = 0.0;
-    int bekledi = 0;
+/* ============================================================================
+ * Bekleme Kaydi Yardimcilari
+ * ============================================================================ */
 
-    if (tampon == NULL || tampon->veriler == NULL || tampon->kapasite <= 0) {
-        return SONUC_HATA;
+/* Kilitlenme izleme kaydini kimlik ve ad bilgileriyle ilklendirir */
+void bekleme_kaydi_ilklendir(BeklemeKaydi *kayit,
+                             pthread_mutex_t *kilit,
+                             const IsParcacigiTanimi *tanim) {
+    if (kayit == NULL || tanim == NULL) {
+        return;
     }
 
-    if (bekleme_ms_cikti != NULL) {
-        *bekleme_ms_cikti = 0.0;
+    if (kilit != NULL && pthread_mutex_lock(kilit) != 0) {
+        return;
     }
 
-    if (tampon_kilitle(tampon, is_parcacigi_id, &kilit_bekleme_ms) != SONUC_BASARILI) {
-        return SONUC_HATA;
+    kayit->is_parcacigi_id = tanim->kimlik;
+    snprintf(kayit->ad, sizeof(kayit->ad), "%s", tanim->ad);
+    kayit->tutulan_tampon_indis = -1;
+    kayit->beklenen_tampon_indis = -1;
+    kayit->bekleme_baslangic_ms = 0.0;
+    kayit->bloke_mi = 0;
+
+    if (kilit != NULL) {
+        (void)pthread_mutex_unlock(kilit);
     }
-
-    while (tampon->sayac >= tampon->kapasite) {
-        struct timespec bekle_bas;
-        struct timespec bekle_bit;
-        struct timespec son_zaman;
-        double gecen_ms;
-
-        if (durdur_bayragi != NULL && *durdur_bayragi != 0) {
-            tampon_kilit_birak(tampon);
-            if (bekleme_ms_cikti != NULL) {
-                *bekleme_ms_cikti = kilit_bekleme_ms + kosul_bekleme_ms;
-            }
-            return SONUC_DURDURULDU;
-        }
-
-        if (!bekledi) {
-            tampon->uretici_bekleme_sayisi++;
-            bekledi = 1;
-        }
-
-        zaman_anlik_al(&bekle_bas);
-        tampon->sahip_is_parcacigi = -1;
-
-        if (kosul_zaman_asimi_hesapla(&son_zaman, KOSUL_BEKLEME_ADIM_MS) == SONUC_BASARILI) {
-            (void)pthread_cond_timedwait(&tampon->dolu_degil, &tampon->kilit, &son_zaman);
-        } else {
-            (void)pthread_cond_wait(&tampon->dolu_degil, &tampon->kilit);
-        }
-
-        tampon->sahip_is_parcacigi = is_parcacigi_id;
-        zaman_anlik_al(&bekle_bit);
-
-        gecen_ms = zaman_farki_ms(&bekle_bas, &bekle_bit);
-        if (gecen_ms > 0.0) {
-            kosul_bekleme_ms += gecen_ms;
-            tampon->toplam_kosul_bekleme_ms += gecen_ms;
-        }
-    }
-
-    if (tampon_ekle_kilitsiz(tampon, deger) != SONUC_BASARILI) {
-        tampon_kilit_birak(tampon);
-        return SONUC_HATA;
-    }
-
-    pthread_cond_signal(&tampon->bos_degil);
-    tampon_kilit_birak(tampon);
-
-    if (bekleme_ms_cikti != NULL) {
-        *bekleme_ms_cikti = kilit_bekleme_ms + kosul_bekleme_ms;
-    }
-
-    return SONUC_BASARILI;
 }
 
-int tampon_cikar(Tampon *tampon, int *deger_cikti, const volatile int *durdur_bayragi,
-                 int is_parcacigi_id, double *bekleme_ms_cikti) {
-    double kilit_bekleme_ms = 0.0;
-    double kosul_bekleme_ms = 0.0;
-    int bekledi = 0;
-
-    if (tampon == NULL || tampon->veriler == NULL || deger_cikti == NULL ||
-        tampon->kapasite <= 0) {
-        return SONUC_HATA;
+/* Kilitlenme izleme kaydinin anlik tutulan/beklenen tampon durumunu gunceller */
+void bekleme_kaydi_guncelle(BeklemeKaydi *kayit,
+                            pthread_mutex_t *kilit,
+                            int tutulan_indis,
+                            int beklenen_indis,
+                            int bloke_mi) {
+    if (kayit == NULL) {
+        return;
     }
 
-    if (bekleme_ms_cikti != NULL) {
-        *bekleme_ms_cikti = 0.0;
+    if (kilit != NULL && pthread_mutex_lock(kilit) != 0) {
+        return;
     }
 
-    if (tampon_kilitle(tampon, is_parcacigi_id, &kilit_bekleme_ms) != SONUC_BASARILI) {
-        return SONUC_HATA;
+    kayit->tutulan_tampon_indis = tutulan_indis;
+    kayit->beklenen_tampon_indis = beklenen_indis;
+    kayit->bloke_mi = (bloke_mi != 0) ? 1 : 0;
+    kayit->bekleme_baslangic_ms = (bloke_mi != 0) ? zaman_simdi_ms() : 0.0;
+
+    if (kilit != NULL) {
+        (void)pthread_mutex_unlock(kilit);
     }
-
-    while (tampon->sayac <= 0) {
-        struct timespec bekle_bas;
-        struct timespec bekle_bit;
-        struct timespec son_zaman;
-        double gecen_ms;
-
-        if (durdur_bayragi != NULL && *durdur_bayragi != 0) {
-            tampon_kilit_birak(tampon);
-            if (bekleme_ms_cikti != NULL) {
-                *bekleme_ms_cikti = kilit_bekleme_ms + kosul_bekleme_ms;
-            }
-            return SONUC_DURDURULDU;
-        }
-
-        if (!bekledi) {
-            tampon->tuketici_bekleme_sayisi++;
-            bekledi = 1;
-        }
-
-        zaman_anlik_al(&bekle_bas);
-        tampon->sahip_is_parcacigi = -1;
-
-        if (kosul_zaman_asimi_hesapla(&son_zaman, KOSUL_BEKLEME_ADIM_MS) == SONUC_BASARILI) {
-            (void)pthread_cond_timedwait(&tampon->bos_degil, &tampon->kilit, &son_zaman);
-        } else {
-            (void)pthread_cond_wait(&tampon->bos_degil, &tampon->kilit);
-        }
-
-        tampon->sahip_is_parcacigi = is_parcacigi_id;
-        zaman_anlik_al(&bekle_bit);
-
-        gecen_ms = zaman_farki_ms(&bekle_bas, &bekle_bit);
-        if (gecen_ms > 0.0) {
-            kosul_bekleme_ms += gecen_ms;
-            tampon->toplam_kosul_bekleme_ms += gecen_ms;
-        }
-    }
-
-    if (tampon_cikar_kilitsiz(tampon, deger_cikti) != SONUC_BASARILI) {
-        tampon_kilit_birak(tampon);
-        return SONUC_HATA;
-    }
-
-    pthread_cond_signal(&tampon->dolu_degil);
-    tampon_kilit_birak(tampon);
-
-    if (bekleme_ms_cikti != NULL) {
-        *bekleme_ms_cikti = kilit_bekleme_ms + kosul_bekleme_ms;
-    }
-
-    return SONUC_BASARILI;
 }
 
 /* ============================================================================
@@ -1469,6 +1382,8 @@ int metrik_ozeti_topla(const TamponListesi *liste, const char *deney_adi,
     for (i = 0; i < liste->sayisi; i++) {
         Tampon *tampon = liste->tamponlar[i];
         int kilit_alindi;
+        unsigned long anlik_cekisme = 0UL;
+        double anlik_kilit_bekleme_ms = 0.0;
 
         if (tampon == NULL) {
             continue;
@@ -1479,18 +1394,29 @@ int metrik_ozeti_topla(const TamponListesi *liste, const char *deney_adi,
 
         ozet->toplam_uretilen += tampon->toplam_uretilen;
         ozet->toplam_tuketilen += tampon->toplam_tuketilen;
-        ozet->toplam_kilit_alma += tampon->kilit_alma_sayisi;
-        ozet->toplam_kilit_cekisme += tampon->kilit_cekisme_sayisi;
-        ozet->toplam_bekleme_sayisi += tampon->kilit_cekisme_sayisi +
-                                       tampon->uretici_bekleme_sayisi +
+        ozet->toplam_kilit_alma += atomic_load_explicit(&tampon->kilit_alma_sayisi,
+                                                        memory_order_relaxed);
+        ozet->toplam_bekleme_sayisi += tampon->uretici_bekleme_sayisi +
                                        tampon->tuketici_bekleme_sayisi;
-        ozet->toplam_bekleme_ms += tampon->toplam_kilit_bekleme_ms +
-                                   tampon->toplam_kosul_bekleme_ms;
+        ozet->toplam_bekleme_ms += tampon->toplam_kosul_bekleme_ms;
         ozet->toplam_bloke_suresi_ms += tampon->toplam_kosul_bekleme_ms;
 
         if (kilit_alindi) {
             pthread_mutex_unlock(&tampon->kilit);
         }
+
+        /* Yaprak kilit sirasini korumak icin metrik_kilidi ayri olarak alinir */
+        if (pthread_mutex_lock(&tampon->metrik_kilidi) == 0) {
+            anlik_cekisme = tampon->kilit_cekisme_sayisi;
+            anlik_kilit_bekleme_ms = tampon->toplam_kilit_bekleme_ms;
+            (void)pthread_mutex_unlock(&tampon->metrik_kilidi);
+        }
+
+        ozet->toplam_kilit_cekisme += anlik_cekisme;
+        ozet->toplam_bekleme_sayisi += anlik_cekisme;
+        ozet->toplam_bekleme_ms += anlik_kilit_bekleme_ms;
+        /* Kilitlenme durumunda kilit bekleyenlerin suresi de bloke suresine dahildir */
+        ozet->toplam_bloke_suresi_ms += anlik_kilit_bekleme_ms;
     }
 
     metrik_ozeti_hesapla(ozet);
@@ -1630,6 +1556,15 @@ int csv_tampon_detay_yaz(const char *dosya_yolu, const TamponListesi *liste,
     for (i = 0; i < liste->sayisi; i++) {
         Tampon *tampon = liste->tamponlar[i];
         int kilit_alindi;
+        int anlik_sayac;
+        unsigned long anlik_uretilen;
+        unsigned long anlik_tuketilen;
+        unsigned long anlik_kilit_alma;
+        unsigned long anlik_uretici_bekleme;
+        unsigned long anlik_tuketici_bekleme;
+        double anlik_kosul_bekleme_ms;
+        unsigned long anlik_cekisme = 0UL;
+        double anlik_kilit_bekleme_ms = 0.0;
         double uretim_verimi = 0.0;
         double tuketim_verimi = 0.0;
 
@@ -1639,30 +1574,46 @@ int csv_tampon_detay_yaz(const char *dosya_yolu, const TamponListesi *liste,
 
         kilit_alindi = (pthread_mutex_trylock(&tampon->kilit) == 0);
 
+        anlik_sayac = tampon->sayac;
+        anlik_uretilen = tampon->toplam_uretilen;
+        anlik_tuketilen = tampon->toplam_tuketilen;
+        anlik_kilit_alma = atomic_load_explicit(&tampon->kilit_alma_sayisi,
+                                                memory_order_relaxed);
+        anlik_uretici_bekleme = tampon->uretici_bekleme_sayisi;
+        anlik_tuketici_bekleme = tampon->tuketici_bekleme_sayisi;
+        anlik_kosul_bekleme_ms = tampon->toplam_kosul_bekleme_ms;
+
         if (gecen_sure_sn > 0.0) {
-            uretim_verimi = (double)tampon->toplam_uretilen / gecen_sure_sn;
-            tuketim_verimi = (double)tampon->toplam_tuketilen / gecen_sure_sn;
+            uretim_verimi = (double)anlik_uretilen / gecen_sure_sn;
+            tuketim_verimi = (double)anlik_tuketilen / gecen_sure_sn;
+        }
+
+        if (kilit_alindi) {
+            pthread_mutex_unlock(&tampon->kilit);
+        }
+
+        /* Kilit cekisme ve bekleme suresi yaprak kilit altinda tutarli okunur */
+        if (pthread_mutex_lock(&tampon->metrik_kilidi) == 0) {
+            anlik_cekisme = tampon->kilit_cekisme_sayisi;
+            anlik_kilit_bekleme_ms = tampon->toplam_kilit_bekleme_ms;
+            (void)pthread_mutex_unlock(&tampon->metrik_kilidi);
         }
 
         fprintf(dosya,
                 "%s,%d,%d,%lu,%lu,%.3f,%.3f,%lu,%lu,%lu,%lu,%.3f,%.3f\n",
                 tampon->ad,
                 tampon->kapasite,
-                tampon->sayac,
-                tampon->toplam_uretilen,
-                tampon->toplam_tuketilen,
+                anlik_sayac,
+                anlik_uretilen,
+                anlik_tuketilen,
                 uretim_verimi,
                 tuketim_verimi,
-                tampon->kilit_alma_sayisi,
-                tampon->kilit_cekisme_sayisi,
-                tampon->uretici_bekleme_sayisi,
-                tampon->tuketici_bekleme_sayisi,
-                tampon->toplam_kilit_bekleme_ms,
-                tampon->toplam_kosul_bekleme_ms);
-
-        if (kilit_alindi) {
-            pthread_mutex_unlock(&tampon->kilit);
-        }
+                anlik_kilit_alma,
+                anlik_cekisme,
+                anlik_uretici_bekleme,
+                anlik_tuketici_bekleme,
+                anlik_kilit_bekleme_ms,
+                anlik_kosul_bekleme_ms);
     }
 
     if (fclose(dosya) != 0) {

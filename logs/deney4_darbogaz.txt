@@ -23,13 +23,13 @@ Is Parcaciklari    : 14 (Uretici: 4, Tuketici: 10)
 Deney 'deney4_darbogaz' calisiyor (hedef sure: 60 saniye)...
 ============================================================
 Performans Ozeti          : deney4_darbogaz
-Gecen Sure                : 60.031 saniye
-Toplam Uretilen Oge       : 4695 (Verim: 78.21 oge/sn)
-Toplam Tuketilen Oge      : 4695 (Verim: 78.21 oge/sn)
-Kilit Alma / Cekisme      : 9399 / 283
-Toplam Bekleme Sayisi     : 4932
-Ortalama Bekleme Suresi   : 111.8595 ms
-Toplam Bloke Olma Suresi  : 551298.739 ms
+Gecen Sure                : 60.062 saniye
+Toplam Uretilen Oge       : 4730 (Verim: 78.75 oge/sn)
+Toplam Tuketilen Oge      : 4730 (Verim: 78.75 oge/sn)
+Kilit Alma / Cekisme      : 9469 / 295
+Toplam Bekleme Sayisi     : 4972
+Ortalama Bekleme Suresi   : 111.0493 ms
+Toplam Bloke Olma Suresi  : 552136.923 ms
 Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
 Bloke Is Parcacigi Sayisi : 10
 ============================================================

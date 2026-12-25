@@ -38,7 +38,7 @@ typedef struct {
     int kayit_sayisi;                       /* Bekleme kaydi dizi uzunlugu */
     pthread_mutex_t *bekleme_kilidi;        /* Bekleme kaydi koruma kilidi (opsiyonel) */
     LogYoneticisi *log;                     /* Thread-safe log yoneticisi */
-    const volatile int *durdur_bayragi;     /* Temiz kapanis durdurma bayragi */
+    atomic_int *durdur_bayragi;             /* Temiz kapanis durdurma bayragi */
     int tarama_araligi_ms;                  /* Periyodik tarama suresi (ms) */
     double bloke_esik_ms;                   /* Uzun sureli bloke uyari esigi (ms) */
     unsigned long *kilitlenme_sayisi_cikti; /* Disa aktarilan kilitlenme sayaci (opsiyonel) */
@@ -70,14 +70,6 @@ typedef struct {
     unsigned long *onceki_kilit_alma;
     double *son_cekisme_log_ms;
 } IzlemeCalismaAlani;
-
-/* Durdurma bayraginin etkin olup olmadigini guvenli bicimde kontrol eder */
-static int durduruldu_mu(const volatile int *durdur_bayragi) {
-    if (durdur_bayragi == NULL) {
-        return 0;
-    }
-    return (*durdur_bayragi != 0);
-}
 
 /* Calisma alaninin tum dinamik bellegini serbest birakir */
 static void calisma_alani_yok_et(IzlemeCalismaAlani *alan) {
@@ -217,16 +209,14 @@ static int bekleme_grafigi_kur(IzlemeCalismaAlani *alan,
             }
         }
 
-        /* Kayitlarda tutan gorunmuyorsa tampon kilidi sahipliginden yedek kenar kontrolu */
+        /* Kayitlarda tutan gorunmuyorsa atomik kilit sahipliginden yedek kenar kontrolu */
         if (!kenar_eklendi && tamponlar != NULL && tamponlar->tamponlar != NULL &&
             beklenen_indis < tamponlar->sayisi) {
             Tampon *tampon = tamponlar->tamponlar[beklenen_indis];
             if (tampon != NULL) {
-                int durum = pthread_mutex_trylock(&tampon->kilit);
-                if (durum == 0) {
-                    (void)pthread_mutex_unlock(&tampon->kilit);
-                } else if (durum == EBUSY) {
-                    int sahip_id = tampon->sahip_is_parcacigi;
+                int sahip_id = atomic_load_explicit(&tampon->sahip_is_parcacigi,
+                                                    memory_order_acquire);
+                if (sahip_id >= 0) {
                     int sahip_indis = kayit_indisi_bul_kimlikle(alan->anlik_kayitlar,
                                                                 n, sahip_id);
                     if (sahip_indis >= 0 && sahip_indis < n && sahip_indis != i) {
@@ -575,7 +565,6 @@ static void bloke_ve_cekisme_analiz_et(IzlemeCalismaAlani *alan,
 
     for (r = 0; r < t_sayisi; r++) {
         Tampon *tampon = arg->tamponlar->tamponlar[r];
-        int kilit_alindi;
         unsigned long anlik_alma;
         unsigned long anlik_cekisme;
         unsigned long delta_alma;
@@ -590,13 +579,17 @@ static void bloke_ve_cekisme_analiz_et(IzlemeCalismaAlani *alan,
             continue;
         }
 
-        /* Kilitlenme durumunda izleyicinin takilmamasi icin trylock kullan */
-        kilit_alindi = (pthread_mutex_trylock(&tampon->kilit) == 0);
-        anlik_alma = tampon->kilit_alma_sayisi;
-        anlik_cekisme = tampon->kilit_cekisme_sayisi;
-        anlik_kilit_bekleme_ms = tampon->toplam_kilit_bekleme_ms;
-        if (kilit_alindi) {
-            (void)pthread_mutex_unlock(&tampon->kilit);
+        /* Kilit edinim sayaci kilitlenmeden bagimsiz atomik okunur */
+        anlik_alma = atomic_load_explicit(&tampon->kilit_alma_sayisi,
+                                          memory_order_relaxed);
+
+        /* Cekisme ve bekleme metrikleri yaprak kilit altinda guvenli okunur */
+        anlik_cekisme = 0UL;
+        anlik_kilit_bekleme_ms = 0.0;
+        if (pthread_mutex_lock(&tampon->metrik_kilidi) == 0) {
+            anlik_cekisme = tampon->kilit_cekisme_sayisi;
+            anlik_kilit_bekleme_ms = tampon->toplam_kilit_bekleme_ms;
+            (void)pthread_mutex_unlock(&tampon->metrik_kilidi);
         }
 
         delta_alma = (anlik_alma >= alan->onceki_kilit_alma[r])
@@ -769,7 +762,7 @@ void *kilitlenme_izleyici_is_parcacigi(void *veri) {
             arg->kayit_sayisi, tampon_sayisi, tarama_araligi_ms);
 
     /* Durdurma bayragi etkinlesene kadar periyodik Wait-for Graph taramasi yap */
-    while (!durduruldu_mu(arg->durdur_bayragi)) {
+    while (!durdurma_bayragi_oku(arg->durdur_bayragi)) {
         int dongu_uzunluk = 0;
         int dongu_bulundu;
         double simdi_ms;
@@ -826,7 +819,7 @@ void *kilitlenme_izleyici_is_parcacigi(void *veri) {
                     arg->son_bloke_sayisi);
         }
 
-        if (durduruldu_mu(arg->durdur_bayragi)) {
+        if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
             break;
         }
 
@@ -862,7 +855,7 @@ int kilitlenme_izleyici_baslat(pthread_t *tid,
                                int kayit_sayisi,
                                pthread_mutex_t *bekleme_kilidi,
                                LogYoneticisi *log,
-                               const volatile int *durdur_bayragi,
+                               atomic_int *durdur_bayragi,
                                int tarama_araligi_ms,
                                unsigned long *kilitlenme_sayisi_cikti,
                                int *bloke_sayisi_cikti) {

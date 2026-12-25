@@ -21,8 +21,17 @@ Bu belge, `47.Grup` projesinde alınan mimari, teknik ve süreç kararlarını g
   - **Gerekçe:** Büyük (~45 MB) ham log dosyalarının Git deposunu şişirmesini önlerken özet terminal çıktılarının kanıt ve teslim için erişilebilir kalmasını sağlamak.
 - **3 Kisilik Sorumluluk ve Commit Ayrimi:** Kod ve deney ciktilari 1. uyede, analiz/grafikler 2. uyede, kodsuz `docs/REPORT.pdf` ve teslim paketi kontrolu 3. uyede olacak; her uye kendi `noreply` adresiyle commit atacak.
 - **Log Saklama Siniri:** Buyuk `.log` ve `.csv` dosyalari `.gitignore` ile disarida tutulur; kucuk `logs/deney*.txt` terminal ciktilari kanit olarak korunabilir.
+- **Yaprak Metrik Kilidi (`metrik_kilidi`) ve Kilitlenme Bekleme Kaydı:** `Tampon` yapısına ayrı bir yaprak kilit (`metrik_kilidi`) eklendi; `SONUC_DURDURULDU` çıkışında da kilit bekleme ve çekişme metrikleri kaydedilip `toplam_bloke_suresi_ms` hesabına dahil edildi.
+  - **Gerekçe:** Deney 3 gibi kilitlenme senaryolarında tampon kilidi alınamadan çıkılsa dahi bloke kalma ve çekişme metriklerinin sıfır raporlanmasını önlemek.
+- **C11 Atomik Erişimler (`<stdatomic.h>`):** `g_durdur_bayragi`, `sahip_is_parcacigi` ve `kilit_alma_sayisi` atomik tiplere geçirildi.
+  - **Gerekçe:** `deadlock.c` ve işçi iş parçacıkları arasındaki kilitsiz okuma (veri yarışı) riskini ortadan kaldırmak ve bellek görünürlüğünü garanti etmek.
+- **Zincir Tüketicide Kilit Tutma ve Aralıklı Kilit Denemesi (`trylock + nanosleep`):** `A>C>B` zincir tüketicileri kaynak kilidini hedef kilit alınana kadar elde tutar; kilit ediniminde 1–10 ms artan aralıkla `trylock` denenir.
+  - **Gerekçe:** Deney 3 ve Deney 5'te ders notlarındaki zıt kilit sırası kilitlenmesini deterministik üretmek ve `t` süresi dolduğunda kilitli iş parçacıklarının takılmadan temiz çıkış yapmasını sağlamak (raporda deneysel gerekçe olarak belirtilecektir).
 
 ## 3. Vazgeçilen / Değiştirilenler
 
-- **Eski Depo Adları:** `os_proje` ve `Isletim_Sistemleri_2026_Donem_Projesi` depo adları terk edildi.
-  - **Gerekçe:** Grup adı zorunluluğu.
+- **`volatile int` Durdurma Bayrağı ve `trylock` Tabanlı Kilitsiz Sayaç Okumaları:** C11 `atomic_int` / `atomic_ulong` erişimleriyle değiştirildi.
+  - **Gerekçe:** Çoklu iş parçacığında veri yarışı riskini gidermek ve izleyicinin ana tampon kilidine gereksiz çekişme eklemesini önlemek.
+- **Kullanılmayan Tampon Sarmalayıcıları ve Tekrarlı Yardımcılar:** `common/utils.c` içindeki çağrılmayan `tampon_kilitle`, `tampon_ekle`, `tampon_cikar` fonksiyonları kaldırıldı; `producer.c`, `consumer.c` ve `deadlock.c` içindeki tekrarlı yardımcılar `common/utils.c` altında tekilleştirildi.
+  - **Gerekçe:** Ölü kodu temizlemek ve ortak yardımcıların bakım tutarlılığını sağlamak.
+
