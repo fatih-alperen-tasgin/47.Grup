@@ -17,6 +17,8 @@ Bu belge, `47.Grup` projesinde alınan mimari, teknik ve süreç kararlarını g
   - **Gerekçe:** 5 farklı deneyin tek ikili dosyayla esnek çalıştırılması.
 - **`MIMARI.md` Dosyasının Depoda Tutulması:** Mimari tasarım dokümanı doğrudan Git deposunda yer alacak.
   - **Gerekçe:** Ekip üyelerinin ve eğitmenlerin mimariyi doğrudan görebilmesi.
+- **Log ve Terminal Çıktısı Saklama Politikası:** `logs/*.log` ve `logs/*.csv` dosyaları `.gitignore` ile yok sayıldı; `logs/*.txt` terminal çıktıları boyutları küçük (~1–2 KB) olduğu için kanıt amaçlı korunabilir.
+  - **Gerekçe:** Büyük (~45 MB) ham log dosyalarının Git deposunu şişirmesini önlerken özet terminal çıktılarının kanıt ve teslim için erişilebilir kalmasını sağlamak.
 
 ## 3. Vazgeçilen / Değiştirilenler
 
