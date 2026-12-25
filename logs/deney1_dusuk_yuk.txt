@@ -1,0 +1,30 @@
+============================================================
+Yapilandirma Ozeti : deney1_dusuk_yuk
+Kaynak Dosya       : configs/deney1_dusuk_yuk.cfg
+Calisma Suresi     : 60 saniye
+Tampon Sayisi      : 1
+  - Tampon A[6]
+Is Parcaciklari    : 4 (Uretici: 2, Tuketici: 2)
+  - P1 > A (10 ms)
+  - P2 > A (10 ms)
+  - A > C1 (10 ms)
+  - A > C2 (10 ms)
+============================================================
+Deney 'deney1_dusuk_yuk' calisiyor (hedef sure: 60 saniye)...
+============================================================
+Performans Ozeti          : deney1_dusuk_yuk
+Gecen Sure                : 60.032 saniye
+Toplam Uretilen Oge       : 11545 (Verim: 192.31 oge/sn)
+Toplam Tuketilen Oge      : 11540 (Verim: 192.23 oge/sn)
+Kilit Alma / Cekisme      : 23085 / 576
+Toplam Bekleme Sayisi     : 932
+Ortalama Bekleme Suresi   : 1.1164 ms
+Toplam Bloke Olma Suresi  : 211.841 ms
+Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
+Bloke Is Parcacigi Sayisi : 0
+============================================================
+Cikti Dosyalari:
+  - Log dosyasi         : logs/deney1_dusuk_yuk.log
+  - Deney ozet CSV      : logs/deney1_dusuk_yuk.csv
+  - Tampon detay CSV    : logs/deney1_dusuk_yuk_tamponlar.csv
+  - Birlesik ozet CSV   : logs/tum_deneyler_ozet.csv

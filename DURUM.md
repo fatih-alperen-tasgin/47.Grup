@@ -24,3 +24,12 @@
 - Eğitmenlerin GitHub kullanıcı adları alınıp depoya okuma erişimi verilecek.
 - 3 grup üyesinin her birinin en az 1 commit'i bulunacak (ekip commit'leri).
 - **Son teslim:** 27.12.2026 23:59 (SABİS zip: `src/` `.c`/`.h` + kodsuz `REPORT.pdf` + terminal çıktısı).
+
+## Ekip Is Bolumu (3 Kisi)
+- **1. Uye (Fatih Alperen Taskin):** Cekirdek altyapi ve senkronizasyon (`common/utils.h`, `common/utils.c`, `src/producer.c`, `src/consumer.c`, `src/deadlock.c`, `src/main.c`), temel 5 deneyin (60 sn) alinmasi.
+- **2. Uye:** Deney dogrulama, grafikler (`logs/tum_deneyler_ozet.csv` ve `*_tamponlar.csv` bazli verim, bekleme, cekisme/bloke) ve karsilastirma notlari (`docs/`).
+- **3. Uye:** Kod icermeyen `docs/REPORT.pdf` (6-10 sayfa), `README.md`/kullanim ozeti, egitmen GitHub erisim kontrolu ve SABIS zip paketi dogrulamasi.
+
+## 1. Uye Ilerleme Kaydi
+- **Tamamlananlar:** `common/utils.*`, `src/producer.c`, `src/consumer.c`, `src/deadlock.c` (`c71a54e`), `src/main.c` entegrasyonu ve derleme (`-Wall -Wextra -Werror`, `CLOCK_MONOTONIC`); 5 `.cfg` deneyinin 60 sn'lik kosumlari ve `logs/` CSV/log ciktilari (`deney1`: 192.31 oge/sn, `deney2`: 975.79 oge/sn, `deney3`: kilitlenme=1/bloke=9, `deney4`: ort. bekleme 111.86 ms/bloke=10, `deney5`: kilitlenme=1/bloke=12).
+- **Yapilacaklar:** `src/main.c` ve bu `.md` guncellemelerinin commit/push edilmesi; 2. ve 3. uyenin kendi `noreply` kimlikleriyle commit atmasi; `docs/REPORT.pdf` ve SABIS paketinin 27.12.2026 23:59 oncesi tamamlanmasi.

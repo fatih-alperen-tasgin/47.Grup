@@ -1,0 +1,40 @@
+============================================================
+Yapilandirma Ozeti : deney4_darbogaz
+Kaynak Dosya       : configs/deney4_darbogaz.cfg
+Calisma Suresi     : 60 saniye
+Tampon Sayisi      : 1
+  - Tampon A[5]
+Is Parcaciklari    : 14 (Uretici: 4, Tuketici: 10)
+  - P1 > A (50 ms)
+  - P2 > A (50 ms)
+  - P3 > A (50 ms)
+  - P4 > A (50 ms)
+  - A > C1 (10 ms)
+  - A > C2 (10 ms)
+  - A > C3 (10 ms)
+  - A > C4 (10 ms)
+  - A > C5 (10 ms)
+  - A > C6 (10 ms)
+  - A > C7 (10 ms)
+  - A > C8 (10 ms)
+  - A > C9 (10 ms)
+  - A > C10 (10 ms)
+============================================================
+Deney 'deney4_darbogaz' calisiyor (hedef sure: 60 saniye)...
+============================================================
+Performans Ozeti          : deney4_darbogaz
+Gecen Sure                : 60.031 saniye
+Toplam Uretilen Oge       : 4695 (Verim: 78.21 oge/sn)
+Toplam Tuketilen Oge      : 4695 (Verim: 78.21 oge/sn)
+Kilit Alma / Cekisme      : 9399 / 283
+Toplam Bekleme Sayisi     : 4932
+Ortalama Bekleme Suresi   : 111.8595 ms
+Toplam Bloke Olma Suresi  : 551298.739 ms
+Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
+Bloke Is Parcacigi Sayisi : 10
+============================================================
+Cikti Dosyalari:
+  - Log dosyasi         : logs/deney4_darbogaz.log
+  - Deney ozet CSV      : logs/deney4_darbogaz.csv
+  - Tampon detay CSV    : logs/deney4_darbogaz_tamponlar.csv
+  - Birlesik ozet CSV   : logs/tum_deneyler_ozet.csv

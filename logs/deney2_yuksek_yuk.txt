@@ -1,0 +1,46 @@
+============================================================
+Yapilandirma Ozeti : deney2_yuksek_yuk
+Kaynak Dosya       : configs/deney2_yuksek_yuk.cfg
+Calisma Suresi     : 60 saniye
+Tampon Sayisi      : 1
+  - Tampon A[20]
+Is Parcaciklari    : 20 (Uretici: 10, Tuketici: 10)
+  - P1 > A (10 ms)
+  - P2 > A (10 ms)
+  - P3 > A (10 ms)
+  - P4 > A (10 ms)
+  - P5 > A (10 ms)
+  - P6 > A (10 ms)
+  - P7 > A (10 ms)
+  - P8 > A (10 ms)
+  - P9 > A (10 ms)
+  - P10 > A (10 ms)
+  - A > C1 (10 ms)
+  - A > C2 (10 ms)
+  - A > C3 (10 ms)
+  - A > C4 (10 ms)
+  - A > C5 (10 ms)
+  - A > C6 (10 ms)
+  - A > C7 (10 ms)
+  - A > C8 (10 ms)
+  - A > C9 (10 ms)
+  - A > C10 (10 ms)
+============================================================
+Deney 'deney2_yuksek_yuk' calisiyor (hedef sure: 60 saniye)...
+============================================================
+Performans Ozeti          : deney2_yuksek_yuk
+Gecen Sure                : 60.047 saniye
+Toplam Uretilen Oge       : 58593 (Verim: 975.79 oge/sn)
+Toplam Tuketilen Oge      : 58575 (Verim: 975.49 oge/sn)
+Kilit Alma / Cekisme      : 117168 / 3889
+Toplam Bekleme Sayisi     : 4078
+Ortalama Bekleme Suresi   : 1.3025 ms
+Toplam Bloke Olma Suresi  : 89.822 ms
+Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
+Bloke Is Parcacigi Sayisi : 0
+============================================================
+Cikti Dosyalari:
+  - Log dosyasi         : logs/deney2_yuksek_yuk.log
+  - Deney ozet CSV      : logs/deney2_yuksek_yuk.csv
+  - Tampon detay CSV    : logs/deney2_yuksek_yuk_tamponlar.csv
+  - Birlesik ozet CSV   : logs/tum_deneyler_ozet.csv
