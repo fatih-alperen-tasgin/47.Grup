@@ -26,6 +26,13 @@ SRCS     := src/main.c \
 HEADERS  := common/utils.h
 OBJS     := $(SRCS:.c=.o)
 
+# Birim test hedefleri (harici paket gerektirmez)
+TEST_TARGET := unit_tests.out
+TEST_SRCS   := tests/unit_tests.c \
+               common/utils.c \
+               src/deadlock.c
+TEST_OBJS   := $(TEST_SRCS:.c=.o)
+
 # Deney yapılandırma dosyaları ve çıktı dizini
 CFG_DIR  := configs
 LOG_DIR  := logs
@@ -37,7 +44,7 @@ CFG_D4   := $(CFG_DIR)/deney4_darbogaz.cfg
 CFG_D5   := $(CFG_DIR)/deney5_dongusel_bagimlilik.cfg
 
 # Varsayılan hedef: projeyi derler
-.PHONY: all clean clean-logs distclean deney1 deney2 deney3 deney4 deney5 deneyler yardim
+.PHONY: all test clean clean-logs distclean deney1 deney2 deney3 deney4 deney5 deneyler yardim
 
 all: $(TARGET)
 
@@ -48,6 +55,13 @@ $(TARGET): $(OBJS)
 # Her bir .c dosyasını karşılık gelen .o nesne dosyasına derler
 %.o: %.c $(HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+# Birim test ikilisini derler ve çalıştırır
+$(TEST_TARGET): $(TEST_OBJS)
+	$(CC) $(TEST_OBJS) -o $(TEST_TARGET) $(LDFLAGS)
+
+test: $(TEST_TARGET)
+	./$(TEST_TARGET)
 
 # Log dizininin var olduğundan emin olur
 $(LOG_DIR):
@@ -74,7 +88,7 @@ deneyler: deney1 deney2 deney3 deney4 deney5
 
 # Derleme çıktılarını (.o ve çalıştırılabilir dosya) temizler
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f $(OBJS) tests/unit_tests.o $(TARGET) $(TEST_TARGET)
 
 # Üretilen log ve CSV çıktılarını temizler
 clean-logs:
@@ -88,6 +102,7 @@ yardim:
 	@echo "Kullanım:"
 	@echo "  make              : Projeyi derler ($(TARGET))"
 	@echo "  make DEBUG=1      : Hata ayıklama sembolleriyle derler (-g -O0)"
+	@echo "  make test         : Saf C11 birim testlerini derler ve çalıştırır"
 	@echo "  make deney1..5    : İlgili deneyi çalıştırır"
 	@echo "  make deneyler     : 5 deneyin tamamını sırayla çalıştırır"
 	@echo "  make clean        : Nesne dosyalarını ve çalıştırılabilir dosyayı siler"
