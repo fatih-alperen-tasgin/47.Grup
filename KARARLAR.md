@@ -19,8 +19,8 @@ Bu belge, `47.Grup` projesinde alınan mimari, teknik ve süreç kararlarını g
   - **Gerekçe:** Ekip üyelerinin ve eğitmenlerin mimariyi doğrudan görebilmesi.
 - **Log ve Terminal Çıktısı Saklama Politikası:** `logs/*.log` ve `logs/*.csv` dosyaları `.gitignore` ile yok sayıldı; `logs/*.txt` terminal çıktıları boyutları küçük (~1–2 KB) olduğu için kanıt amaçlı korunabilir.
   - **Gerekçe:** Büyük (~45 MB) ham log dosyalarının Git deposunu şişirmesini önlerken özet terminal çıktılarının kanıt ve teslim için erişilebilir kalmasını sağlamak.
-- **3 Kisilik Sorumluluk ve Commit Ayrimi:** Kod ve deney ciktilari 1. uyede, analiz/grafikler 2. uyede, kodsuz `docs/REPORT.pdf` ve teslim paketi kontrolu 3. uyede olacak; her uye kendi `noreply` adresiyle commit atacak.
-- **Log Saklama Siniri:** Buyuk `.log` ve `.csv` dosyalari `.gitignore` ile disarida tutulur; kucuk `logs/deney*.txt` terminal ciktilari kanit olarak korunabilir.
+- **3 Kişilik Sorumluluk ve Commit Ayrımı:** Kod ve deney çıktıları 1. üyede, analiz/grafikler 2. üyede, kodsuz `docs/REPORT.pdf` ve teslim paketi kontrolü 3. üyede olacak; her üye kendi `noreply` adresiyle commit atacak.
+  - **Gerekçe:** Görev dağılımını netleştirmek ve her üyenin depoda izlenebilir katkısını sağlamak.
 - **Yaprak Metrik Kilidi (`metrik_kilidi`) ve Kilitlenme Bekleme Kaydı:** `Tampon` yapısına ayrı bir yaprak kilit (`metrik_kilidi`) eklendi; `SONUC_DURDURULDU` çıkışında da kilit bekleme ve çekişme metrikleri kaydedilip `toplam_bloke_suresi_ms` hesabına dahil edildi.
   - **Gerekçe:** Deney 3 gibi kilitlenme senaryolarında tampon kilidi alınamadan çıkılsa dahi bloke kalma ve çekişme metriklerinin sıfır raporlanmasını önlemek.
 - **C11 Atomik Erişimler (`<stdatomic.h>`):** `g_durdur_bayragi`, `sahip_is_parcacigi` ve `kilit_alma_sayisi` atomik tiplere geçirildi.

@@ -12,10 +12,10 @@
   - `deney3_kilitlenme`: kilitlenme=1, bloke=9, ort. bekleme=60028.61 ms, toplam bloke=540257.49 ms.
   - `deney4_darbogaz`: ortalama bekleme 111.05 ms, kilitlenme=0, bloke=10.
   - `deney5_dongusel_bagimlilik`: kilitlenme=1, bloke=12, toplam bloke=719625.04 ms.
-- İyileştirme turu (`iyilestirme` dalı): `metrik_kilidi` yaprak kilidiyle kilitlenme bekleme metrikleri düzeltildi (`a64e061`), C11 `<stdatomic.h>` atomik erişimlere geçildi ve ortak yardımcılar tekilleştirildi (`ace716c`), `KARARLAR.md` güncellendi ve Linux `-Wall -Wextra -std=c11` ile 0 hata/uyarı + 5 deney doğrulaması tamamlandı.
+- İyileştirme turu (`main` - `a189f15`): `metrik_kilidi` yaprak kilidiyle kilitlenme bekleme metrikleri düzeltildi, C11 `<stdatomic.h>` atomik erişimlere geçildi, ortak yardımcılar tekilleştirildi, `KARARLAR.md` güncellendi ve Linux `-Wall -Wextra -std=c11` ile 0 hata/uyarı + 5 deney doğrulaması tamamlandı.
 
 ## Mevcut Durum
-- Çalışma dizini `~/47.Grup` olup tüm C kaynak kodları, `Makefile` ve 5 deneyin ölçüm sonuçları hazırdır.
+- `main` dalı günceldir (`a189f15`). Tüm C kaynak kodları `-Wall -Wextra -std=c11` ile 0 hata/uyarıyla derlenmekte olup 5 deneyin (60 sn) ölçüm sonuçları doğrulanmıştır.
 
 
 ## Açık Eksikler / Hatırlatmalar
@@ -30,5 +30,5 @@
 - **3. Uye:** Kod icermeyen `docs/REPORT.pdf` (6-10 sayfa), `README.md`/kullanim ozeti, egitmen GitHub erisim kontrolu ve SABIS zip paketi dogrulamasi.
 
 ## 1. Uye Ilerleme Kaydi
-- **Tamamlananlar:** `common/utils.*`, `src/producer.c`, `src/consumer.c`, `src/deadlock.c` (`c71a54e`), `src/main.c` entegrasyonu, `metrik_kilidi` ve `<stdatomic.h>` iyileştirmeleri (`a64e061`, `ace716c`) ve derleme (`-Wall -Wextra -std=c11`, `CLOCK_MONOTONIC`, 0 hata/uyarı); 5 `.cfg` deneyinin güncel 60 sn'lik kosumlari ve `logs/` CSV/log/txt ciktilari (`deney1`: 191.63 oge/sn, `deney2`: 972.16 oge/sn, `deney3`: kilitlenme=1/bloke=9/bloke_ms=540257.49, `deney4`: ort. bekleme 111.05 ms/bloke=10, `deney5`: kilitlenme=1/bloke=12/bloke_ms=719625.04).
-- **Yapilacaklar:** `src/main.c` ve bu `.md` guncellemelerinin commit/push edilmesi; 2. ve 3. uyenin kendi `noreply` kimlikleriyle commit atmasi; `docs/REPORT.pdf` ve SABIS paketinin 27.12.2026 23:59 oncesi tamamlanmasi.
+- **Tamamlananlar:** `common/utils.*`, `src/producer.c`, `src/consumer.c`, `src/deadlock.c` (`c71a54e`), `src/main.c` entegrasyonu, `metrik_kilidi` / `<stdatomic.h>` / yardımcı tekilleştirme iyileştirmeleri (`a189f15`) ve derleme (`-Wall -Wextra -std=c11`, `CLOCK_MONOTONIC`, 0 hata/uyarı); 5 `.cfg` deneyinin güncel 60 sn'lik koşumları ve `logs/` CSV/log/txt çıktıları (`deney1`: 191.63 öğe/sn, `deney2`: 972.16 öğe/sn, `deney3`: kilitlenme=1/bloke=9/bloke_ms=540257.49, `deney4`: ort. bekleme 111.05 ms/bloke=10, `deney5`: kilitlenme=1/bloke=12/bloke_ms=719625.04).
+- **Yapılacaklar:** Doküman güncellemelerinin (`DURUM.md`, `KARARLAR.md`, `README.md`) commit/push edilmesi; 2. ve 3. üyenin kendi `noreply` kimlikleriyle commit atması; `docs/REPORT.pdf` ve SABİS paketinin 27.12.2026 23:59 öncesi tamamlanması.

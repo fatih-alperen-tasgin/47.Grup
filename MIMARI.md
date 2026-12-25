@@ -67,14 +67,8 @@ C2:3
 | Deney 4 (Darboğaz) | 4 (50 ms) | 10 (10 ms) | A[5] | Tüketici ağırlıklı bekleme |
 | Deney 5 (Döngüsel bağımlılık) | 2 (100 ms) | 10 (10 ms) | A[5], B[5] | 2 tüketici A->B, 6 tüketici B->A |
 
-## 7. Antigravity İçin Modül Sırası
-1. `Makefile` ve `configs/` (5 deneyin `.cfg` dosyaları)
-2. `common/utils.h` ve `common/utils.c` (veri yapıları, ayrıştırıcı, tampon, loglama)
-3. `src/producer.c` ve `src/consumer.c` (iş parçacığı döngüleri)
-4. `src/deadlock.c` (Bekleme Grafiği / döngüsel bekleme kontrolü)
-5. `src/main.c` (tüm modüllerin bağlanması, `t` süresi ve metrik özeti)
 
-## 8. Kritik Kısıtlar ve Teslim Kuralları
+## 7. Kritik Kısıtlar ve Teslim Kuralları
 - Saf C (`gcc -Wall -Wextra -pthread`), kök dizinde `make` ile hatasız derlenmeli.
 - Tüm dosya ve fonksiyonlarda açıklayıcı **Türkçe yorum satırları** ve ASCII Türkçe isimlendirme kullanılmalı.
 - `REPORT.pdf` 6–10 sayfa olmalı ve **hiçbir kaynak kodu içermemeli**.
