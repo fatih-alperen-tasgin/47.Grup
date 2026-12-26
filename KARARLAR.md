@@ -27,6 +27,8 @@ Bu belge, `47.Grup` projesinde alınan mimari, teknik ve süreç kararlarını g
   - **Gerekçe:** `deadlock.c` ve işçi iş parçacıkları arasındaki kilitsiz okuma (veri yarışı) riskini ortadan kaldırmak ve bellek görünürlüğünü garanti etmek.
 - **Zincir Tüketicide Kilit Tutma ve Aralıklı Kilit Denemesi (`trylock + nanosleep`):** `A>C>B` zincir tüketicileri kaynak kilidini hedef kilit alınana kadar elde tutar; kilit ediniminde 1–10 ms artan aralıkla `trylock` denenir.
   - **Gerekçe:** Deney 3 ve Deney 5'te ders notlarındaki zıt kilit sırası kilitlenmesini deterministik üretmek ve `t` süresi dolduğunda kilitli iş parçacıklarının takılmadan temiz çıkış yapmasını sağlamak (raporda deneysel gerekçe olarak belirtilecektir).
+- **Saf C11 Birim Test Altyapısı (`tests/unit_tests.c` ve `make test`):** Harici test çerçevesi kurmadan `<assert.h>` ile `.cfg` ayrıştırıcı, sınırlı tampon/metrikler ve Bekleme Grafiği (`bekleme_grafigi_tara`) birim testleri ayrı `tests/` dizinine eklendi.
+  - **Gerekçe:** 60 saniyelik deneylere ek olarak sınır/hatalı girdileri 1 saniyenin altında otomatik doğrulamak ve `src/` teslim dizin yapısını bozmamak.
 
 ## 3. Vazgeçilen / Değiştirilenler
 
