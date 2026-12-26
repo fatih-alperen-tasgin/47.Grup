@@ -3,6 +3,15 @@
  * Bekleme Grafigi (Wait-for Graph) ve DFS tabanli kilitlenme (deadlock)
  * tespit, bloke is parcacigi ve kaynak cekismesi analiz modulu
  *
+ * Tarama uc adimdan olusur:
+ *   1) Bekleme Grafigi kurulur: i -> j kenari "i'nin bekledigini j saglayabilir"
+ *      demektir (kilit sahibi, tampona oge koyan veya tampondan oge alan).
+ *   2) Grafik indirgenir: ilerleyebilecek is parcaciklari ve onlarin
+ *      kurtarabilecekleri elenir. Geriye kalanlar hicbir zaman ilerleyemez.
+ *   3) Kalan dugumlerde DFS ile dongusel bekleme aranir ve raporlanir.
+ * 2. adim sayesinde tamponlar arasi dongusel bagimlilik tek basina (Deney 5)
+ * kilitlenme sayilmaz; yalnizca gercekten cozulemeyen beklemeler raporlanir.
+ *
  * 2026-2027 Guz Isletim Sistemleri Donem Projesi - 47.Grup
  * ============================================================================ */
 
@@ -24,6 +33,13 @@
 #define CEKISME_LOG_ARALIK_MS        2000.0
 #define DONGU_METIN_UZUNLUK          256
 
+/*
+ * Kosul bekleyen bir is parcacigi en gec KOSUL_BEKLEME_ADIM_MS sonra uyanip
+ * kosulu yeniden denetler. Uc adimdan uzun suren bekleme bu nedenle eski
+ * (guncelligini yitirmis) bir kayit olamaz ve kilitlenme analizine alinir.
+ */
+#define KOSUL_ONAY_MS                (3.0 * (double)KOSUL_BEKLEME_ADIM_MS)
+
 #define RENK_BEYAZ                   0U
 #define RENK_GRI                     1U
 #define RENK_SIYAH                   2U
@@ -34,7 +50,7 @@
 /* Kilitlenme izleyici is parcacigina aktarilan calisma baglami */
 typedef struct {
     const TamponListesi *tamponlar;         /* Paylasilan dinamik tampon listesi */
-    const BeklemeKaydi *bekleme_kayitlari;  /* Is parcacigi bekleme kaydi dizisi */
+    BeklemeKaydi *bekleme_kayitlari;        /* Is parcacigi bekleme kaydi dizisi */
     int kayit_sayisi;                       /* Bekleme kaydi dizi uzunlugu */
     pthread_mutex_t *bekleme_kilidi;        /* Bekleme kaydi koruma kilidi (opsiyonel) */
     LogYoneticisi *log;                     /* Thread-safe log yoneticisi */
@@ -63,6 +79,8 @@ typedef struct {
     BeklemeKaydi *anlik_kayitlar;
     unsigned char *komsuluk;
     unsigned char *renk;
+    unsigned char *ilerleyebilir;
+    unsigned long *kurban_sayaci;
     int *ebeveyn;
     int *dongu_dugumleri;
     int *tampon_bekleyen;
@@ -80,6 +98,8 @@ static void calisma_alani_yok_et(IzlemeCalismaAlani *alan) {
     free(alan->anlik_kayitlar);
     free(alan->komsuluk);
     free(alan->renk);
+    free(alan->ilerleyebilir);
+    free(alan->kurban_sayaci);
     free(alan->ebeveyn);
     free(alan->dongu_dugumleri);
     free(alan->tampon_bekleyen);
@@ -116,6 +136,8 @@ static int calisma_alani_olustur(IzlemeCalismaAlani *alan,
     alan->anlik_kayitlar = (BeklemeKaydi *)calloc(n, sizeof(BeklemeKaydi));
     alan->komsuluk = (unsigned char *)calloc(n * n, sizeof(unsigned char));
     alan->renk = (unsigned char *)calloc(n, sizeof(unsigned char));
+    alan->ilerleyebilir = (unsigned char *)calloc(n, sizeof(unsigned char));
+    alan->kurban_sayaci = (unsigned long *)calloc(n, sizeof(unsigned long));
     alan->ebeveyn = (int *)calloc(n, sizeof(int));
     alan->dongu_dugumleri = (int *)calloc(n, sizeof(int));
     alan->tampon_bekleyen = (int *)calloc(t, sizeof(int));
@@ -124,7 +146,8 @@ static int calisma_alani_olustur(IzlemeCalismaAlani *alan,
     alan->son_cekisme_log_ms = (double *)calloc(t, sizeof(double));
 
     if (alan->anlik_kayitlar == NULL || alan->komsuluk == NULL ||
-        alan->renk == NULL || alan->ebeveyn == NULL ||
+        alan->renk == NULL || alan->ilerleyebilir == NULL ||
+        alan->kurban_sayaci == NULL || alan->ebeveyn == NULL ||
         alan->dongu_dugumleri == NULL || alan->tampon_bekleyen == NULL ||
         alan->onceki_cekisme == NULL || alan->onceki_kilit_alma == NULL ||
         alan->son_cekisme_log_ms == NULL) {
@@ -152,6 +175,22 @@ static int kayit_indisi_bul_kimlikle(const BeklemeKaydi *kayitlar,
     }
 
     return -1;
+}
+
+/* Bloke 'bekleyen' is parcaciginin bekledigini 'aday' saglayabilir mi? */
+static int saglayabilir_mi(const BeklemeKaydi *bekleyen, const BeklemeKaydi *aday) {
+    int beklenen = bekleyen->beklenen_tampon_indis;
+
+    switch (bekleyen->bloke_mi) {
+        case BLOKE_KILIT:   /* Kilidi ancak su anki sahibi birakabilir */
+            return aday->tutulan_tampon_indis == beklenen;
+        case BLOKE_DOLU:    /* Bos yeri ancak bu tampondan oge alan acar */
+            return aday->kaynak_tampon_indis == beklenen;
+        case BLOKE_BOS:     /* Ogeyi ancak bu tampona oge koyan saglar */
+            return aday->hedef_tampon_indis == beklenen;
+        default:
+            return 0;
+    }
 }
 
 /* Bekleme kayitlarinin tutarli anlik kopyasini alir ve Bekleme Grafigini kurar */
@@ -182,7 +221,7 @@ static int bekleme_grafigi_kur(IzlemeCalismaAlani *alan,
 
     memset(alan->komsuluk, 0, (size_t)n * (size_t)n * sizeof(unsigned char));
 
-    /* Her bloke is parcacigi i icin bekledigi tamponun sahiplerine i -> j kenari ekle */
+    /* Her bloke is parcacigi i icin bekledigini saglayabilecek j'lere i -> j kenari ekle */
     for (i = 0; i < n; i++) {
         int beklenen_indis;
         int kenar_eklendi = 0;
@@ -203,14 +242,15 @@ static int bekleme_grafigi_kur(IzlemeCalismaAlani *alan,
             if (j == i) {
                 continue;
             }
-            if (alan->anlik_kayitlar[j].tutulan_tampon_indis == beklenen_indis) {
+            if (saglayabilir_mi(&alan->anlik_kayitlar[i], &alan->anlik_kayitlar[j])) {
                 alan->komsuluk[((size_t)i * (size_t)n) + (size_t)j] = 1U;
                 kenar_eklendi = 1;
             }
         }
 
         /* Kayitlarda tutan gorunmuyorsa atomik kilit sahipliginden yedek kenar kontrolu */
-        if (!kenar_eklendi && tamponlar != NULL && tamponlar->tamponlar != NULL &&
+        if (!kenar_eklendi && alan->anlik_kayitlar[i].bloke_mi == BLOKE_KILIT &&
+            tamponlar != NULL && tamponlar->tamponlar != NULL &&
             beklenen_indis < tamponlar->sayisi) {
             Tampon *tampon = tamponlar->tamponlar[beklenen_indis];
             if (tampon != NULL) {
@@ -228,6 +268,68 @@ static int bekleme_grafigi_kur(IzlemeCalismaAlani *alan,
     }
 
     return SONUC_BASARILI;
+}
+
+/*
+ * Bekleme Grafigini indirger: ilerleyebilen dugumler ve onlara bagli bekleyenler
+ * tekrarli olarak elenir. Sonunda yalnizca birbirini bekleyen, hicbiri
+ * ilerleyemeyecek is parcaciklari arasindaki kenarlar kalir.
+ */
+static void bekleme_grafigi_indirge(IzlemeCalismaAlani *alan, double simdi_ms) {
+    size_t n = (size_t)alan->kayit_sayisi;
+    size_t i;
+    size_t j;
+    int degisti = 1;
+
+    /* Baslangic: bloke olmayanlar ve henuz kisa suredir kosul bekleyenler ilerleyebilir */
+    for (i = 0; i < n; i++) {
+        const BeklemeKaydi *kayit = &alan->anlik_kayitlar[i];
+        int kosul_bekliyor = (kayit->bloke_mi == BLOKE_DOLU ||
+                              kayit->bloke_mi == BLOKE_BOS);
+
+        alan->ilerleyebilir[i] =
+            (kayit->bloke_mi == BLOKE_YOK || kayit->beklenen_tampon_indis < 0 ||
+             (kosul_bekliyor &&
+              (simdi_ms - kayit->bekleme_baslangic_ms) < KOSUL_ONAY_MS)) ? 1U : 0U;
+    }
+
+    /* Bekledigini saglayabilecek en az bir ilerleyebilen varsa o da ilerleyebilir */
+    while (degisti) {
+        degisti = 0;
+        for (i = 0; i < n; i++) {
+            int kenar_var = 0;
+
+            if (alan->ilerleyebilir[i]) {
+                continue;
+            }
+            for (j = 0; j < n; j++) {
+                if (alan->komsuluk[(i * n) + j] == 0U) {
+                    continue;
+                }
+                kenar_var = 1;
+                if (alan->ilerleyebilir[j]) {
+                    alan->ilerleyebilir[i] = 1U;
+                    break;
+                }
+            }
+            /* Sahibi gorunmeyen kilit az once birakilmistir; bekleyen onu alabilir */
+            if (!kenar_var && alan->anlik_kayitlar[i].bloke_mi == BLOKE_KILIT) {
+                alan->ilerleyebilir[i] = 1U;
+            }
+            if (alan->ilerleyebilir[i]) {
+                degisti = 1;
+            }
+        }
+    }
+
+    /* Ilerleyebilen dugumlere ait kenarlari sil */
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
+            if (alan->ilerleyebilir[i] || alan->ilerleyebilir[j]) {
+                alan->komsuluk[(i * n) + j] = 0U;
+            }
+        }
+    }
 }
 
 /* Bulunan donguyu en kucuk dugum indisi basa gelecek sekilde kanoniklestirir */
@@ -425,6 +527,15 @@ static const char *tampon_adi_al_guvenli(const TamponListesi *tamponlar, int ind
     return tamponlar->tamponlar[indis]->ad;
 }
 
+/* Beklenen kaynagin turunu dongu metni icin aciklar */
+static const char *bekleme_turu_metni(int bloke_turu) {
+    switch (bloke_turu) {
+        case BLOKE_DOLU: return " bos yer";
+        case BLOKE_BOS:  return " oge";
+        default:         return "";
+    }
+}
+
 /* Tespit edilen donguyu okunakli ASCII Turkce metne donusturur */
 static void dongu_metni_olustur(const IzlemeCalismaAlani *alan,
                                 const TamponListesi *tamponlar,
@@ -468,9 +579,10 @@ static void dongu_metni_olustur(const IzlemeCalismaAlani *alan,
         beklenen_ad = tampon_adi_al_guvenli(tamponlar, kayit->beklenen_tampon_indis);
 
         yazilan = snprintf(cikti + konum, cikti_boyut - konum,
-                           "%s%s(tutan:%s,bekleyen:%s)",
+                           "%s%s(tutan:%s,bekleyen:%s%s)",
                            (i > 0) ? " -> " : "",
-                           dugum_ad, tutan_ad, beklenen_ad);
+                           dugum_ad, tutan_ad, beklenen_ad,
+                           bekleme_turu_metni(kayit->bloke_mi));
         if (yazilan < 0) {
             return;
         }
@@ -630,6 +742,53 @@ static void bloke_ve_cekisme_analiz_et(IzlemeCalismaAlani *alan,
     }
 }
 
+/*
+ * Kilit dongusunu cozmek icin bir kurban secer ve isaretler. Kurban, tuttugu
+ * kaynak kilidini kendisi birakir (consumer.c), elindeki ogeyi kaybetmez.
+ * Hep ayni is parcacigi ceza almasin diye en az kurban edilmis olan secilir.
+ */
+static int kurban_sec(IzlemeCalismaAlani *alan,
+                      KilitlenmeIzleyiciArguman *arg,
+                      int dongu_uzunluk) {
+    int i;
+    int secilen = -1;
+    BeklemeKaydi *kayit;
+
+    for (i = 0; i < dongu_uzunluk; i++) {
+        int dugum = alan->dongu_dugumleri[i];
+
+        if (alan->anlik_kayitlar[dugum].bloke_mi != BLOKE_KILIT ||
+            alan->anlik_kayitlar[dugum].tutulan_tampon_indis < 0) {
+            continue;
+        }
+        if (secilen < 0 || alan->kurban_sayaci[dugum] < alan->kurban_sayaci[secilen]) {
+            secilen = dugum;
+        }
+    }
+
+    /* Kilit tutan yoksa (tampon doluluk dongusu) biraktirilacak kaynak da yoktur */
+    if (secilen < 0) {
+        return SONUC_HATA;
+    }
+
+    kayit = &arg->bekleme_kayitlari[secilen];
+    if (arg->bekleme_kilidi != NULL && pthread_mutex_lock(arg->bekleme_kilidi) != 0) {
+        return SONUC_HATA;
+    }
+    kayit->kurban_mi = 1;
+    if (arg->bekleme_kilidi != NULL) {
+        (void)pthread_mutex_unlock(arg->bekleme_kilidi);
+    }
+
+    alan->kurban_sayaci[secilen]++;
+    log_yaz(arg->log, LOG_KURTARMA, "IZLEYICI",
+            "%s kurban secildi (toplam=%lu); tuttugu %s kilidini birakacak.",
+            alan->anlik_kayitlar[secilen].ad, alan->kurban_sayaci[secilen],
+            tampon_adi_al_guvenli(arg->tamponlar,
+                                  alan->anlik_kayitlar[secilen].tutulan_tampon_indis));
+    return SONUC_BASARILI;
+}
+
 /* ============================================================================
  * Disa Acik Kilitlenme Tespit ve Izleyici Fonksiyonlari
  * ============================================================================ */
@@ -683,6 +842,7 @@ int bekleme_grafigi_tara(const TamponListesi *tamponlar,
         *bloke_sayisi_cikti = bloke_sayisi;
     }
 
+    bekleme_grafigi_indirge(&alan, zaman_simdi_ms());
     dongu_bulundu = dfs_dongu_ara(&alan, &dongu_uzunluk);
     if (dongu_bulundu != 0 && dongu_metni_cikti != NULL && dongu_metni_boyut > 0U) {
         dongu_metni_olustur(&alan, tamponlar, dongu_uzunluk,
@@ -781,7 +941,8 @@ void *kilitlenme_izleyici_is_parcacigi(void *veri) {
         /* Bloke is parcacigi ve tampon bazli kaynak cekismesi analizi */
         bloke_ve_cekisme_analiz_et(&alan, arg, simdi_ms);
 
-        /* 3-renkli DFS ile dongusel bekleme tespiti */
+        /* Grafik indirgeme ve 3-renkli DFS ile dongusel bekleme tespiti */
+        bekleme_grafigi_indirge(&alan, simdi_ms);
         dongu_bulundu = dfs_dongu_ara(&alan, &dongu_uzunluk);
         if (dongu_bulundu != 0) {
             uint64_t yeni_imza = dongu_imzasi_hesapla(&alan, dongu_uzunluk);
@@ -805,6 +966,13 @@ void *kilitlenme_izleyici_is_parcacigi(void *veri) {
                         "Dongusel bekleme tespit edildi (olay=#%lu, dugum=%d, bloke=%d): %s",
                         arg->kilitlenme_sayisi, dongu_uzunluk,
                         arg->son_bloke_sayisi, dongu_metni);
+
+                /* Kurban kilidini birakinca dongu bozulur; sonraki dongu yeni olay sayilir */
+                if (arg->tamponlar->kurtarma_modu &&
+                    kurban_sec(&alan, arg, dongu_uzunluk) == SONUC_BASARILI) {
+                    aktif_dongu_var = 0;
+                    son_dongu_imza = 0ULL;
+                }
             } else if ((simdi_ms - son_devam_log_ms) >= DEVAM_LOG_ARALIK_MS) {
                 son_devam_log_ms = simdi_ms;
                 log_yaz(arg->log, LOG_BILGI, "IZLEYICI",
@@ -851,7 +1019,7 @@ void *kilitlenme_izleyici_is_parcacigi(void *veri) {
 /* Yalnizca common/utils.h tipleriyle kilitlenme izleyici is parcacigini baslatir */
 int kilitlenme_izleyici_baslat(pthread_t *tid,
                                const TamponListesi *tamponlar,
-                               const BeklemeKaydi *bekleme_kayitlari,
+                               BeklemeKaydi *bekleme_kayitlari,
                                int kayit_sayisi,
                                pthread_mutex_t *bekleme_kilidi,
                                LogYoneticisi *log,

@@ -1,5 +1,5 @@
 /* ============================================================================
- * common/utils.c
+ * src/common/utils.c
  * Dinamik tampon listesi, .cfg yapilandirma ayristirici, thread-safe loglama,
  * monotonic zaman olcumu ve CSV metrik yazici gerceklemesi
  *
@@ -223,13 +223,13 @@ static void deney_adi_cikar(const char *dosya_yolu, char *hedef, size_t hedef_bo
     }
 }
 
-/* Monotonic saate ek_ms ekleyerek zaman asimi hedefini hesaplar */
+/* Kosul degiskeni saatine (KOSUL_SAATI) ek_ms ekleyerek zaman asimi hedefini hesaplar */
 int kosul_zaman_asimi_hesapla(struct timespec *hedef, long ek_ms) {
     if (hedef == NULL || ek_ms < 0) {
         return SONUC_HATA;
     }
 
-    if (clock_gettime(CLOCK_MONOTONIC, hedef) != 0) {
+    if (clock_gettime(KOSUL_SAATI, hedef) != 0) {
         return SONUC_HATA;
     }
 
@@ -293,6 +293,16 @@ double zaman_simdi_ms(void) {
     }
 
     return ((double)ts.tv_sec * 1000.0) + ((double)ts.tv_nsec / 1000000.0);
+}
+
+double islemci_suresi_sn(void) {
+    struct timespec ts;
+
+    if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts) != 0) {
+        return 0.0;
+    }
+
+    return (double)ts.tv_sec + ((double)ts.tv_nsec / 1000000000.0);
 }
 
 double zaman_farki_ms(const struct timespec *baslangic, const struct timespec *bitis) {
@@ -473,7 +483,8 @@ int tampon_listesi_ekle(TamponListesi *liste, const char *ad, int kapasite) {
         return SONUC_HATA;
     }
 
-    /* Kosul degiskeni zaman asimlarini CLOCK_MONOTONIC ile senkronize et */
+    /* Kosul degiskeni zaman asimlarini CLOCK_MONOTONIC ile senkronize et (macOS haric) */
+#ifndef __APPLE__
     if (pthread_condattr_setclock(&kosul_ozellik, CLOCK_MONOTONIC) != 0) {
         pthread_condattr_destroy(&kosul_ozellik);
         pthread_mutex_destroy(&yeni->metrik_kilidi);
@@ -482,6 +493,7 @@ int tampon_listesi_ekle(TamponListesi *liste, const char *ad, int kapasite) {
         free(yeni);
         return SONUC_HATA;
     }
+#endif
 
     if (pthread_cond_init(&yeni->dolu_degil, &kosul_ozellik) != 0) {
         pthread_condattr_destroy(&kosul_ozellik);
@@ -519,6 +531,9 @@ int tampon_listesi_yapilandirmadan_kur(TamponListesi *liste, const Yapilandirma 
     if (tampon_listesi_baslat(liste, yap->tampon_sayisi) != SONUC_BASARILI) {
         return SONUC_HATA;
     }
+
+    liste->zit_kilit_modu = yap->zit_kilit;
+    liste->kurtarma_modu = yap->kurtarma;
 
     for (i = 0; i < yap->tampon_sayisi; i++) {
         if (tampon_listesi_ekle(liste, yap->tamponlar[i].ad,
@@ -674,7 +689,10 @@ void bekleme_kaydi_ilklendir(BeklemeKaydi *kayit,
     kayit->tutulan_tampon_indis = -1;
     kayit->beklenen_tampon_indis = -1;
     kayit->bekleme_baslangic_ms = 0.0;
-    kayit->bloke_mi = 0;
+    kayit->bloke_mi = BLOKE_YOK;
+    kayit->kaynak_tampon_indis = tanim->kaynak_tampon_indis;
+    kayit->hedef_tampon_indis = tanim->hedef_tampon_indis;
+    kayit->kurban_mi = 0;
 
     if (kilit != NULL) {
         (void)pthread_mutex_unlock(kilit);
@@ -697,12 +715,34 @@ void bekleme_kaydi_guncelle(BeklemeKaydi *kayit,
 
     kayit->tutulan_tampon_indis = tutulan_indis;
     kayit->beklenen_tampon_indis = beklenen_indis;
-    kayit->bloke_mi = (bloke_mi != 0) ? 1 : 0;
+    kayit->bloke_mi = bloke_mi;
     kayit->bekleme_baslangic_ms = (bloke_mi != 0) ? zaman_simdi_ms() : 0.0;
 
     if (kilit != NULL) {
         (void)pthread_mutex_unlock(kilit);
     }
+}
+
+/* Kurban isaretini oku-ve-sifirla biciminde tek kritik bolgede alir */
+int bekleme_kaydi_kurban_al(BeklemeKaydi *kayit, pthread_mutex_t *kilit) {
+    int kurban;
+
+    if (kayit == NULL) {
+        return 0;
+    }
+
+    if (kilit != NULL && pthread_mutex_lock(kilit) != 0) {
+        return 0;
+    }
+
+    kurban = kayit->kurban_mi;
+    kayit->kurban_mi = 0;
+
+    if (kilit != NULL) {
+        (void)pthread_mutex_unlock(kilit);
+    }
+
+    return kurban;
 }
 
 /* ============================================================================
@@ -1021,6 +1061,21 @@ static int cfg_satir_ayristir(Yapilandirma *yap, char *satir, int satir_no) {
             return SONUC_BASARILI;
         }
 
+        /* Istege bagli deney anahtarlari: zit_kilit:0|1 ve kurtarma:0|1 */
+        if (strcmp(sol, "zit_kilit") == 0 || strcmp(sol, "kurtarma") == 0) {
+            if (deger != 0 && deger != 1) {
+                fprintf(stderr, "[HATA] Satir %d: '%s' yalnizca 0 veya 1 olabilir.\n",
+                        satir_no, sol);
+                return SONUC_HATA;
+            }
+            if (sol[0] == 'z') {
+                yap->zit_kilit = deger;
+            } else {
+                yap->kurtarma = deger;
+            }
+            return SONUC_BASARILI;
+        }
+
         if (deger < 0) {
             fprintf(stderr, "[HATA] Satir %d: Aralik degeri negatif olamaz (%s:%d).\n",
                     satir_no, sol, deger);
@@ -1209,6 +1264,8 @@ void yapilandirma_yazdir(const Yapilandirma *yap) {
     printf("Yapilandirma Ozeti : %s\n", yap->deney_adi);
     printf("Kaynak Dosya       : %s\n", yap->kaynak_dosya);
     printf("Calisma Suresi     : %d saniye\n", yap->sure_sn);
+    printf("Zit Kilit Modu     : %s\n", yap->zit_kilit ? "acik (yapay kilitlenme)" : "kapali");
+    printf("Kurtarma           : %s\n", yap->kurtarma ? "acik" : "kapali");
     printf("Tampon Sayisi      : %d\n", yap->tampon_sayisi);
     for (i = 0; i < yap->tampon_sayisi; i++) {
         printf("  - Tampon %s[%d]\n", yap->tamponlar[i].ad, yap->tamponlar[i].kapasite);
@@ -1242,6 +1299,7 @@ const char *log_olay_adi(LogOlayTuru tur) {
         case LOG_KILIT_BIRAKMA: return "KILIT_BIRAKMA";
         case LOG_BEKLEME:       return "BEKLEME";
         case LOG_KILITLENME:    return "KILITLENME";
+        case LOG_KURTARMA:      return "KURTARMA";
         case LOG_HATA:          return "HATA";
         default:                return "BILINMEYEN";
     }
@@ -1373,11 +1431,13 @@ void metrik_ozeti_hesapla(PerformansOzeti *ozet) {
         ozet->kilitlenme_sikligi_sn = (double)ozet->kilitlenme_sayisi / ozet->gecen_sure_sn;
         ozet->kilitlenme_sikligi_dk =
             ((double)ozet->kilitlenme_sayisi / ozet->gecen_sure_sn) * 60.0;
+        ozet->cpu_kullanimi_yuzde = (ozet->cpu_suresi_sn / ozet->gecen_sure_sn) * 100.0;
     } else {
         ozet->uretim_verimi_sn = 0.0;
         ozet->tuketim_verimi_sn = 0.0;
         ozet->kilitlenme_sikligi_sn = 0.0;
         ozet->kilitlenme_sikligi_dk = 0.0;
+        ozet->cpu_kullanimi_yuzde = 0.0;
     }
 
     if (ozet->toplam_bekleme_sayisi > 0UL) {
@@ -1465,7 +1525,7 @@ static void csv_ozet_baslik_yaz(FILE *dosya) {
             "uretim_verimi_sn,tuketim_verimi_sn,toplam_kilit_alma,"
             "toplam_kilit_cekisme,toplam_bekleme_sayisi,ortalama_bekleme_ms,"
             "toplam_bloke_suresi_ms,kilitlenme_sayisi,kilitlenme_sikligi_sn,"
-            "kilitlenme_sikligi_dk,bloke_is_parcacigi_sayisi\n");
+            "kilitlenme_sikligi_dk,bloke_is_parcacigi_sayisi,cpu_kullanimi_yuzde\n");
 }
 
 static void csv_ozet_satir_yaz(FILE *dosya, const PerformansOzeti *ozet) {
@@ -1474,7 +1534,7 @@ static void csv_ozet_satir_yaz(FILE *dosya, const PerformansOzeti *ozet) {
     }
 
     fprintf(dosya,
-            "%s,%.3f,%lu,%lu,%.3f,%.3f,%lu,%lu,%lu,%.4f,%.3f,%lu,%.5f,%.3f,%d\n",
+            "%s,%.3f,%lu,%lu,%.3f,%.3f,%lu,%lu,%lu,%.4f,%.3f,%lu,%.5f,%.3f,%d,%.3f\n",
             ozet->deney_adi,
             ozet->gecen_sure_sn,
             ozet->toplam_uretilen,
@@ -1489,7 +1549,8 @@ static void csv_ozet_satir_yaz(FILE *dosya, const PerformansOzeti *ozet) {
             ozet->kilitlenme_sayisi,
             ozet->kilitlenme_sikligi_sn,
             ozet->kilitlenme_sikligi_dk,
-            ozet->bloke_is_parcacigi_sayisi);
+            ozet->bloke_is_parcacigi_sayisi,
+            ozet->cpu_kullanimi_yuzde);
 }
 
 int csv_deney_yaz(const char *dosya_yolu, const PerformansOzeti *ozet) {
@@ -1676,5 +1737,7 @@ void metrik_ozeti_yazdir(const PerformansOzeti *ozet) {
            ozet->kilitlenme_sayisi, ozet->kilitlenme_sikligi_dk,
            ozet->kilitlenme_sikligi_sn);
     printf("Bloke Is Parcacigi Sayisi : %d\n", ozet->bloke_is_parcacigi_sayisi);
+    printf("CPU Kullanimi             : %%%.2f (tek cekirdege gore)\n",
+           ozet->cpu_kullanimi_yuzde);
     printf("============================================================\n");
 }

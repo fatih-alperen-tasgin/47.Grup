@@ -1,5 +1,5 @@
 /* ============================================================================
- * common/utils.h
+ * src/common/utils.h
  * Ortak veri yapilari, makrolar ve fonksiyon imzalari
  *
  * 2026-2027 Guz Isletim Sistemleri Donem Projesi - 47.Grup
@@ -35,6 +35,23 @@
 #define SONUC_DURDURULDU        1
 #define SONUC_DOLU              2
 #define SONUC_BOS               3
+
+/* Is parcacigi bloke turleri (0: bloke degil) */
+#define BLOKE_YOK               0
+#define BLOKE_KILIT             1       /* Mutex bekliyor */
+#define BLOKE_DOLU              2       /* Dolu tamponda bos yer bekliyor */
+#define BLOKE_BOS               3       /* Bos tamponda oge bekliyor */
+
+/*
+ * Kosul degiskeni zaman asimlarinda kullanilan saat.
+ * macOS pthread_condattr_setclock saglamadigi icin kosul degiskenleri orada
+ * varsayilan CLOCK_REALTIME ile calisir; diger sistemlerde CLOCK_MONOTONIC.
+ */
+#ifdef __APPLE__
+#define KOSUL_SAATI             CLOCK_REALTIME
+#else
+#define KOSUL_SAATI             CLOCK_MONOTONIC
+#endif
 
 /* ============================================================================
  * Dinamik Sinirli Tampon Yapilari
@@ -72,6 +89,8 @@ typedef struct {
     Tampon **tamponlar;                   /* Dinamik Tampon* dizisi */
     int sayisi;                           /* Mevcut tampon sayisi */
     int kapasite;                         /* Ayrilan dizi kapasitesi */
+    int zit_kilit_modu;                   /* 1 ise zincir tuketicisi kaynak kilidini tutarken hedef kilidini ister */
+    int kurtarma_modu;                    /* 1 ise tespit edilen kilit dongusu kurban secilerek cozulur */
 } TamponListesi;
 
 /* ============================================================================
@@ -109,6 +128,8 @@ typedef struct {
     char kaynak_dosya[YOL_UZUNLUK];       /* Okunan .cfg dosya yolu */
     char deney_adi[DENEY_AD_UZUNLUK];     /* Dosya adindan turetilen deney adi */
     int sure_sn;                          /* Calisma suresi (saniye) */
+    int zit_kilit;                        /* "zit_kilit:1" ise yapay kilitlenme modu (varsayilan 0) */
+    int kurtarma;                         /* "kurtarma:1" ise kilitlenmeden kurtarma (varsayilan 0) */
 
     TamponTanimi *tamponlar;              /* Dinamik tampon tanimlari */
     int tampon_sayisi;
@@ -128,7 +149,10 @@ typedef struct {
     int tutulan_tampon_indis;             /* Tutulan tampon indisi (-1: yok) */
     int beklenen_tampon_indis;            /* Beklenen tampon indisi (-1: yok) */
     double bekleme_baslangic_ms;          /* Bekleme baslangic zamani (ms) */
-    int bloke_mi;                         /* 1 ise kaynak/kosulda bloke */
+    int bloke_mi;                         /* BLOKE_YOK / BLOKE_KILIT / BLOKE_DOLU / BLOKE_BOS */
+    int kaynak_tampon_indis;              /* Oge aldigi tampon (-1: yok, sabit) */
+    int hedef_tampon_indis;               /* Oge ekledigi tampon (-1: yok, sabit) */
+    int kurban_mi;                        /* Izleyici 1 yaparsa tuttugu kilidi birakir */
 } BeklemeKaydi;
 
 /* ============================================================================
@@ -144,6 +168,7 @@ typedef enum {
     LOG_KILIT_BIRAKMA,
     LOG_BEKLEME,
     LOG_KILITLENME,
+    LOG_KURTARMA,
     LOG_HATA
 } LogOlayTuru;
 
@@ -173,6 +198,7 @@ typedef struct {
     double toplam_bloke_suresi_ms;        /* Toplam bloke kalma suresi (ms) */
     unsigned long kilitlenme_sayisi;      /* Tespit edilen kilitlenme sayisi */
     int bloke_is_parcacigi_sayisi;        /* Bloke kalan is parcacigi sayisi */
+    double cpu_suresi_sn;                 /* Surecin harcadigi toplam CPU suresi (sn) */
 
     /* Turetilmis metrikler */
     double uretim_verimi_sn;              /* Uretim verimi (oge/saniye) */
@@ -180,6 +206,7 @@ typedef struct {
     double ortalama_bekleme_ms;           /* Ortalama bekleme suresi (ms) */
     double kilitlenme_sikligi_sn;         /* Saniyede kilitlenme sikligi */
     double kilitlenme_sikligi_dk;         /* Dakikada kilitlenme sikligi */
+    double cpu_kullanimi_yuzde;           /* CPU suresi / gecen sure (tek cekirdek = %100) */
 } PerformansOzeti;
 
 /* ============================================================================
@@ -234,6 +261,9 @@ void bekleme_kaydi_guncelle(BeklemeKaydi *kayit,
                             int tutulan_indis,
                             int beklenen_indis,
                             int bloke_mi);
+
+/* Kurban isaretini okur ve sifirlar (1: bu is parcacigi kurban secildi) */
+int bekleme_kaydi_kurban_al(BeklemeKaydi *kayit, pthread_mutex_t *kilit);
 
 /* ============================================================================
  * Yapilandirma (.cfg) Ayristirici Fonksiyonlari
@@ -293,7 +323,10 @@ void durdurma_bayragi_ayarla(atomic_int *durdur_bayragi, int deger);
 /* Durdurma bayragini gozeterek belirtilen milisaniye kadar bekler */
 void milisaniye_bekle(int ms, atomic_int *durdur_bayragi);
 
-/* CLOCK_MONOTONIC uzerinden kosul degiskeni icin mutlak zaman asimi hesaplar */
+/* Surecin su ana kadar harcadigi CPU suresini saniye cinsinden dondurur */
+double islemci_suresi_sn(void);
+
+/* KOSUL_SAATI uzerinden kosul degiskeni icin mutlak zaman asimi hesaplar */
 int kosul_zaman_asimi_hesapla(struct timespec *hedef, long ek_ms);
 
 /* ============================================================================

@@ -44,7 +44,7 @@ extern int tuketici_baslat(pthread_t *tid,
 /* src/deadlock.c */
 extern int kilitlenme_izleyici_baslat(pthread_t *tid,
                                       const TamponListesi *tamponlar,
-                                      const BeklemeKaydi *bekleme_kayitlari,
+                                      BeklemeKaydi *bekleme_kayitlari,
                                       int kayit_sayisi,
                                       pthread_mutex_t *bekleme_kilidi,
                                       LogYoneticisi *log,
@@ -263,6 +263,7 @@ int main(int argc, char *argv[]) {
     yapilandirma_baslat(&yap);
     memset(&tamponlar, 0, sizeof(tamponlar));
     memset(&log, 0, sizeof(log));
+    memset(&izleyici_tid, 0, sizeof(izleyici_tid));
 
     /* 1) Komut satiri argumanlarini dogrula (erken donus) */
     if (argumanlari_ayristir(argc, argv, &cfg_yolu, &ekrana_yaz,
@@ -354,13 +355,8 @@ int main(int argc, char *argv[]) {
     }
 
     for (i = 0; i < yap.is_parcacigi_sayisi; i++) {
-        bekleme_kayitlari[i].is_parcacigi_id = yap.is_parcaciklari[i].kimlik;
-        snprintf(bekleme_kayitlari[i].ad, sizeof(bekleme_kayitlari[i].ad),
-                 "%s", yap.is_parcaciklari[i].ad);
-        bekleme_kayitlari[i].tutulan_tampon_indis = -1;
-        bekleme_kayitlari[i].beklenen_tampon_indis = -1;
-        bekleme_kayitlari[i].bekleme_baslangic_ms = 0.0;
-        bekleme_kayitlari[i].bloke_mi = 0;
+        bekleme_kaydi_ilklendir(&bekleme_kayitlari[i], &bekleme_kilidi,
+                                &yap.is_parcaciklari[i]);
     }
 
     /* 8) Uretici ve tuketici is parcaciklarini baslat */
@@ -453,6 +449,10 @@ int main(int argc, char *argv[]) {
             log_yaz(&log, LOG_HATA, "ANA", "Performans ozeti toplanamadi.");
             goto temizlik;
         }
+
+        /* CPU kullanimi tampon metriklerinden bagimsizdir; ayrica eklenir */
+        ozet.cpu_suresi_sn = islemci_suresi_sn();
+        metrik_ozeti_hesapla(&ozet);
 
         metrik_ozeti_yazdir(&ozet);
 

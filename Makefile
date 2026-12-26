@@ -5,12 +5,12 @@
 
 # Derleyici ve derleme bayrakları (Saf C11 + POSIX pthread, tüm uyarılar açık)
 CC       := gcc
-CFLAGS   := -Wall -Wextra -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -pthread -Icommon -Isrc
+CFLAGS   := -Wall -Wextra -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -pthread -Isrc/common -Isrc
 LDFLAGS  := -pthread
 
 # Hata ayıklama modu için: make DEBUG=1
 ifdef DEBUG
-CFLAGS   := -Wall -Wextra -std=c11 -D_POSIX_C_SOURCE=200809L -g -O0 -pthread -Icommon -Isrc
+CFLAGS   := -Wall -Wextra -std=c11 -D_POSIX_C_SOURCE=200809L -g -O0 -pthread -Isrc/common -Isrc
 endif
 
 # Çıktı çalıştırılabilir dosya adı (.gitignore içindeki *.out kuralıyla uyumlu)
@@ -21,15 +21,15 @@ SRCS     := src/main.c \
             src/producer.c \
             src/consumer.c \
             src/deadlock.c \
-            common/utils.c
+            src/common/utils.c
 
-HEADERS  := common/utils.h
+HEADERS  := src/common/utils.h
 OBJS     := $(SRCS:.c=.o)
 
 # Birim test hedefleri (harici paket gerektirmez)
 TEST_TARGET := unit_tests.out
 TEST_SRCS   := tests/unit_tests.c \
-               common/utils.c \
+               src/common/utils.c \
                src/deadlock.c
 TEST_OBJS   := $(TEST_SRCS:.c=.o)
 
@@ -43,8 +43,11 @@ CFG_D3   := $(CFG_DIR)/deney3_kilitlenme.cfg
 CFG_D4   := $(CFG_DIR)/deney4_darbogaz.cfg
 CFG_D5   := $(CFG_DIR)/deney5_dongusel_bagimlilik.cfg
 
+# Ek deney: kilitlenmeden kurtarma (kilitlenme sıklığını ölçmek için)
+CFG_D3B  := $(CFG_DIR)/deney3b_kurtarma.cfg
+
 # Varsayılan hedef: projeyi derler
-.PHONY: all test clean clean-logs distclean deney1 deney2 deney3 deney4 deney5 deneyler yardim
+.PHONY: all test clean clean-logs distclean deney1 deney2 deney3 deney3b deney4 deney5 deneyler grafikler yardim
 
 all: $(TARGET)
 
@@ -77,6 +80,9 @@ deney2: $(TARGET) | $(LOG_DIR)
 deney3: $(TARGET) | $(LOG_DIR)
 	./$(TARGET) $(CFG_D3)
 
+deney3b: $(TARGET) | $(LOG_DIR)
+	./$(TARGET) $(CFG_D3B)
+
 deney4: $(TARGET) | $(LOG_DIR)
 	./$(TARGET) $(CFG_D4)
 
@@ -85,6 +91,10 @@ deney5: $(TARGET) | $(LOG_DIR)
 
 # Tüm deneyleri sırayla çalıştırır
 deneyler: deney1 deney2 deney3 deney4 deney5
+
+# CSV çıktılarından docs/grafikler altındaki grafikleri üretir (Python 3 + matplotlib)
+grafikler:
+	python3 araclar/grafik_ciz.py
 
 # Derleme çıktılarını (.o ve çalıştırılabilir dosya) temizler
 clean:
@@ -104,6 +114,8 @@ yardim:
 	@echo "  make DEBUG=1      : Hata ayıklama sembolleriyle derler (-g -O0)"
 	@echo "  make test         : Saf C11 birim testlerini derler ve çalıştırır"
 	@echo "  make deney1..5    : İlgili deneyi çalıştırır"
+	@echo "  make deney3b      : Ek deney: kilitlenmeden kurtarma ve kilitlenme sıklığı"
+	@echo "  make grafikler    : CSV çıktılarından grafikleri üretir (Python 3 + matplotlib)"
 	@echo "  make deneyler     : 5 deneyin tamamını sırayla çalıştırır"
 	@echo "  make clean        : Nesne dosyalarını ve çalıştırılabilir dosyayı siler"
 	@echo "  make clean-logs   : logs/ altındaki .log ve .csv dosyalarını siler"

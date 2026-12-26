@@ -25,8 +25,15 @@ Bu belge, `47.Grup` projesinde alınan mimari, teknik ve süreç kararlarını g
   - **Gerekçe:** Deney 3 gibi kilitlenme senaryolarında tampon kilidi alınamadan çıkılsa dahi bloke kalma ve çekişme metriklerinin sıfır raporlanmasını önlemek.
 - **C11 Atomik Erişimler (`<stdatomic.h>`):** `g_durdur_bayragi`, `sahip_is_parcacigi` ve `kilit_alma_sayisi` atomik tiplere geçirildi.
   - **Gerekçe:** `deadlock.c` ve işçi iş parçacıkları arasındaki kilitsiz okuma (veri yarışı) riskini ortadan kaldırmak ve bellek görünürlüğünü garanti etmek.
-- **Zincir Tüketicide Kilit Tutma ve Aralıklı Kilit Denemesi (`trylock + nanosleep`):** `A>C>B` zincir tüketicileri kaynak kilidini hedef kilit alınana kadar elde tutar; kilit ediniminde 1–10 ms artan aralıkla `trylock` denenir.
-  - **Gerekçe:** Deney 3 ve Deney 5'te ders notlarındaki zıt kilit sırası kilitlenmesini deterministik üretmek ve `t` süresi dolduğunda kilitli iş parçacıklarının takılmadan temiz çıkış yapmasını sağlamak (raporda deneysel gerekçe olarak belirtilecektir).
+- **Zincir Tüketicide Kilit Tutma Yalnızca `zit_kilit:1` Modunda (2. üye, deney doğrulama):** `A>C>B` zincir tüketicileri kaynak kilidini yalnızca bu modda elde tutar ve 1–10 ms artan aralıkla `trylock` dener. Normal modda kaynak kilidi öğe alınınca bırakılır ve kilit `pthread_mutex_lock` ile beklenir.
+  - **Gerekçe:** Kilit her deneyde tutulduğunda Deney 5 de ilk saniyede kilitleniyor (0,35 öğe/sn) ve döngüsel bağımlılık ölçülemiyordu. `trylock` aralığı da Deney 1–2'nin bekleme süresini yapay olarak ~1 ms'ye çıkarıyordu. Deney 3'te zıt kilit sırası kilitlenmesini üretmek ve `t` süresi dolduğunda kilitli iş parçacıklarının takılmadan temiz çıkış yapmasını sağlamak (raporda deneysel gerekçe olarak belirtilecektir).
+- **Bekleme Grafiğinin İndirgenmesi:** Grafik artık boş yer ve öğe bekleyenleri de içerir. İlerleyebilen iş parçacıkları ve onların açabileceği beklemeler elenir; döngü yalnızca kalanlarda aranır.
+  - **Gerekçe:** Tamponlar dolduğu için oluşan (kilitsiz) kilitlenmeyi yakalamak, Deney 5 gibi çıkışı olan döngülerde yanlış alarm vermemek.
+- **Kilitlenmeden Kurtarma (`kurtarma:1`, Deney 3b):** İzleyici döngüden en az kurban edilmiş iş parçacığını seçer, o da kaynak kilidini bırakır.
+  - **Gerekçe:** Deney 3 ilk kilitlenmede durduğu için sıklık hep 1 çıkıyordu; sıklık metriğini anlamlı ölçmek.
+- **Log Kayıtlarının Kilit Eldeyken Yazılması:** Üretim, tüketim ve kilit bırakma kayıtları kilit bırakılmadan önce yazılır.
+  - **Gerekçe:** Log sırası gerçek olay sırasıyla aynı olsun ve karşılıklı dışlama loglardan doğrulanabilsin.
+- **macOS Uyumu ve `src/common/`:** macOS'ta bulunmayan `pthread_condattr_setclock` yerine orada `CLOCK_REALTIME` kullanılır. `common/` dizini ödevdeki teslim yapısına uygun olarak `src/` altına taşındı.
 - **Saf C11 Birim Test Altyapısı (`tests/unit_tests.c` ve `make test`):** Harici test çerçevesi kurmadan `<assert.h>` ile `.cfg` ayrıştırıcı, sınırlı tampon/metrikler ve Bekleme Grafiği (`bekleme_grafigi_tara`) birim testleri ayrı `tests/` dizinine eklendi.
   - **Gerekçe:** 60 saniyelik deneylere ek olarak sınır/hatalı girdileri 1 saniyenin altında otomatik doğrulamak ve `src/` teslim dizin yapısını bozmamak.
 

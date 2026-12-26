@@ -14,10 +14,10 @@ ogrenci_no/
 │   ├── main.c               # Giriş noktası, başlatma, zamanlayıcı ve temiz kapanış
 │   ├── producer.c           # Üretici iş parçacığı mantığı
 │   ├── consumer.c           # Tüketici (ve ara dönüştürücü B>C3>A) mantığı
-│   └── deadlock.c           # Bekleme Grafiği ve döngüsel bekleme tespit modülü
-├── common/
-│   ├── utils.h              # Ortak veri yapıları, makrolar ve fonksiyon imzaları
-│   └── utils.c              # Yapılandırma ayrıştırıcı, dinamik tampon, loglama ve metrikler
+│   ├── deadlock.c           # Bekleme Grafiği ve döngüsel bekleme tespit modülü
+│   └── common/
+│       ├── utils.h          # Ortak veri yapıları, makrolar ve fonksiyon imzaları
+│       └── utils.c          # Yapılandırma ayrıştırıcı, dinamik tampon, loglama ve metrikler
 ├── logs/                    # Deney çıktıları (metin ve CSV)
 └── docs/
     └── REPORT.pdf           # 6-10 sayfa, kod içermeyen teknik rapor
@@ -26,7 +26,7 @@ ogrenci_no/
 ## 3. Kesinleşen Mimari Kararlar
 - **Senkronizasyon:** `pthread_mutex_t` ve `pthread_cond_t` kullanılır.
 - **Tampon Esnekliği:** Yapılandırma dosyasındaki `A[22]`, `B[12]` gibi tanımları dinamik olarak okuyan genel tampon listesi kullanılır.
-- **Kilitlenme Davranışı:** İzleme (monitor) iş parçacığı döngüsel beklemeyi tespit ettiğinde loglar, kilitlenme sayacını artırır ve `t` süresi dolduğunda güvenli çıkış yapar.
+- **Kilitlenme Davranışı:** İzleme (monitor) iş parçacığı döngüsel beklemeyi tespit ettiğinde loglar ve kilitlenme sayacını artırır; `kurtarma:1` ise bir kurban seçip kilidini bıraktırır. Program `t` süresi dolduğunda güvenli çıkış yapar.
 - **Çıktı ve Ölçüm:** Üretim, tüketim, kilit alma/bırakma ve kilitlenme olayları loglanır; deney sonunda `logs/` klasörüne verim (throughput), ortalama bekleme, bloke olma süresi ve kilitlenme sıklığını içeren CSV çıktısı yazılır.
 
 ## 4. Yapılandırma Dosyası Sözleşmesi (`.cfg`)
@@ -52,10 +52,10 @@ C2:3
 - En az 3 iş parçacığı tanımı zorunludur.
 
 ## 5. Modüller ve Veri Akışı
-- **`common/utils.h` & `common/utils.c`:** Dinamik tampon dizisi (`ad`, `kapasite`, `dairesel dizi`, `sayac`, `mutex`, `cond`), `.cfg` ayrıştırıcı, thread-safe loglama, zaman ölçümü ve CSV metrik yazıcı.
+- **`src/common/utils.h` & `src/common/utils.c`:** Dinamik tampon dizisi (`ad`, `kapasite`, `dairesel dizi`, `sayac`, `mutex`, `cond`), `.cfg` ayrıştırıcı, thread-safe loglama, zaman ölçümü ve CSV metrik yazıcı.
 - **`src/producer.c`:** Belirlenen aralıkla (`ms`) tamsayı üretip hedef tampona ekler; tampon doluysa koşul değişkeniyle bekler.
 - **`src/consumer.c`:** Kaynak tampondan öğe alır, işlem süresini bekler; zincir tanımı varsa (ör. `B>C3>A`) çıktıyı hedef tampona aktarır.
-- **`src/deadlock.c`:** Aktif kilit/bekleme kayıtlarından Bekleme Grafiği (Wait-for Graph) kurar, döngüsel bekleme (DFS), bloke olmuş iş parçacıkları ve kaynak çekişmesini tarar.
+- **`src/deadlock.c`:** Aktif kilit/bekleme kayıtlarından Bekleme Grafiği (Wait-for Graph) kurar, ilerleyebilecek iş parçacıklarını eleyerek grafiği indirger ve kalanlarda döngüsel bekleme (DFS) arar; ayrıca bloke olmuş iş parçacıkları ve kaynak çekişmesini tarar.
 - **`src/main.c`:** Konfigürasyonu yükler, iş parçacıklarını ve izleyiciyi başlatır, `t` süresi dolduğunda durdurma bayrağıyla temiz kapanış yapar, özet ve CSV üretir.
 
 ## 6. Deney Matrisi (Her biri 60 saniye)

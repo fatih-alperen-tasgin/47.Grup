@@ -3,7 +3,7 @@
  * Harici paket gerektirmeyen saf C11 (<assert.h>) birim testleri:
  *   1) .cfg yapilandirma ayristirici (normal + sinir/hatali girdiler)
  *   2) Sinirli dairesel tampon ve metrik hesaplari (FIFO, sarma, sifira bolme)
- *   3) Bekleme Grafigi ve DFS dongu tespiti (dongusuz, 2/3 dugumlu, hatali)
+ *   3) Bekleme Grafigi ve DFS dongu tespiti (dongusuz, 2/3 dugumlu, tampon dongusu, hatali)
  *
  * 2026-2027 Guz Isletim Sistemleri Donem Projesi - 47.Grup
  * ============================================================================ */
@@ -83,6 +83,17 @@ static void kayit_doldur(BeklemeKaydi *kayit,
     kayit->beklenen_tampon_indis = beklenen_indis;
     kayit->bekleme_baslangic_ms = (bloke_mi != 0) ? 10.0 : 0.0;
     kayit->bloke_mi = bloke_mi;
+    kayit->kaynak_tampon_indis = -1;
+    kayit->hedef_tampon_indis = -1;
+}
+
+/* Kosul bekleyen zincir/uretici/tuketici kaydi doldurur (kilit tutmaz) */
+static void baglanti_doldur(BeklemeKaydi *kayit, int id, const char *ad,
+                            int kaynak_indis, int hedef_indis,
+                            int beklenen_indis, int bloke_turu) {
+    kayit_doldur(kayit, id, ad, -1, beklenen_indis, bloke_turu);
+    kayit->kaynak_tampon_indis = kaynak_indis;
+    kayit->hedef_tampon_indis = hedef_indis;
 }
 
 /* 1) .cfg yapilandirma ayristirici testleri */
@@ -176,6 +187,14 @@ static void test_yapilandirma_ayristirici(void) {
         uzun_satir[551] = '\0';
         hatali_cfg_dogrula(uzun_satir);
     }
+
+    /* Istege bagli zit_kilit/kurtarma anahtarlari: varsayilan 0, yalnizca 0/1 gecerli */
+    hatali_cfg_dogrula("A[4]\nt:10\nkurtarma:5\nP1>A\nA>C1\nA>C2\n");
+    gecici_cfg_yaz(GECICI_CFG_YOLU, "A[4]\nt:10\nzit_kilit:1\nP1>A\nA>C1\nA>C2\n");
+    assert(yapilandirma_yukle(GECICI_CFG_YOLU, &yap) == SONUC_BASARILI);
+    (void)remove(GECICI_CFG_YOLU);
+    assert(yap.zit_kilit == 1 && yap.kurtarma == 0);
+    yapilandirma_yok_et(&yap);
 
     /* 8) CSV icin guvenli olmayan karakterler iceren deney dosya adi */
     {
@@ -306,6 +325,28 @@ static void test_bekleme_grafigi(void) {
     assert(sonuc == 1);
     assert(bloke_sayisi == 3);
     assert(dongu_metni[0] != '\0');
+
+    /* Tampon dongusu, cikis yok: A ve B dolu, C1(A->B) ile C2(B->A) bos yer bekliyor */
+    baglanti_doldur(&kayitlar[0], 0, "C1", 0, 1, 1, BLOKE_DOLU);
+    baglanti_doldur(&kayitlar[1], 1, "C2", 1, 0, 0, BLOKE_DOLU);
+    sonuc = bekleme_grafigi_tara(&liste, kayitlar, 2, &bekleme_kilidi,
+                                 dongu_metni, sizeof(dongu_metni), &bloke_sayisi);
+    assert(sonuc == 1);
+
+    /* Ayni dongu, ama calisan C3 A'yi bosaltiyor (Deney 5): kilitlenme degil */
+    baglanti_doldur(&kayitlar[2], 2, "C3", 0, -1, -1, BLOKE_YOK);
+    sonuc = bekleme_grafigi_tara(&liste, kayitlar, 3, &bekleme_kilidi,
+                                 dongu_metni, sizeof(dongu_metni), &bloke_sayisi);
+    assert(sonuc == 0);
+
+    /* Tuketiciler bos tampon bekliyor, uretici uykuda (Deney 4): kilitlenme degil */
+    baglanti_doldur(&kayitlar[0], 0, "P1", -1, 0, -1, BLOKE_YOK);
+    baglanti_doldur(&kayitlar[1], 1, "C1", 0, -1, 0, BLOKE_BOS);
+    baglanti_doldur(&kayitlar[2], 2, "C2", 0, -1, 0, BLOKE_BOS);
+    sonuc = bekleme_grafigi_tara(&liste, kayitlar, 3, &bekleme_kilidi,
+                                 dongu_metni, sizeof(dongu_metni), &bloke_sayisi);
+    assert(sonuc == 0);
+    assert(bloke_sayisi == 2);
 
     /* Sinir/hatali girdiler: NULL dizi veya kayit_sayisi <= 0 */
     sonuc = bekleme_grafigi_tara(&liste, NULL, 2, &bekleme_kilidi,

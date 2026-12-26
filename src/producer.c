@@ -95,7 +95,7 @@ static int uretici_tampon_kilitle(Tampon *tampon,
     (void)zaman_anlik_al(&baslangic);
     arg->bekleme_sayisi++;
     bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
-                           -1, tampon_indis, 1);
+                           -1, tampon_indis, BLOKE_KILIT);
     log_yaz(arg->log, LOG_BEKLEME, arg->tanim->ad,
             "Tampon %s kilidi mesgul, erisim icin bekleniyor.", tampon->ad);
 
@@ -103,12 +103,18 @@ static int uretici_tampon_kilitle(Tampon *tampon,
         long bekleme_adimi_ms = KILIT_BEKLEME_ILK_MS;
 
         while (!durdurma_bayragi_oku(arg->durdur_bayragi)) {
-            milisaniye_bekle((int)bekleme_adimi_ms, arg->durdur_bayragi);
-            if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
-                break;
+            if (arg->tamponlar->zit_kilit_modu) {
+                /* Kilitlenme olasi: sonsuza dek bloke olmamak icin aralikli dene */
+                milisaniye_bekle((int)bekleme_adimi_ms, arg->durdur_bayragi);
+                if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
+                    break;
+                }
+                durum = pthread_mutex_trylock(&tampon->kilit);
+            } else {
+                /* Hicbir is parcacigi iki kilidi birden tutmaz; dogrudan bloke ol */
+                durum = pthread_mutex_lock(&tampon->kilit);
             }
 
-            durum = pthread_mutex_trylock(&tampon->kilit);
             if (durum == 0) {
                 (void)zaman_anlik_al(&bitis);
                 bekleme_ms = zaman_farki_ms(&baslangic, &bitis);
@@ -204,15 +210,7 @@ static int uretici_oge_ekle(Tampon *hedef,
         double gecen_ms;
 
         if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
-            (void)tampon_kilit_birak(hedef);
-            bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
-                                   -1, -1, 0);
-            log_yaz(arg->log, LOG_KILIT_BIRAKMA, arg->tanim->ad,
-                    "Durdurma nedeniyle tampon %s kilidi birakildi.", hedef->ad);
-            if (bekleme_ms_cikti != NULL) {
-                *bekleme_ms_cikti = kilit_bekleme_ms + kosul_bekleme_ms;
-            }
-            return SONUC_DURDURULDU;
+            break;  /* Kilit, dongu sonrasindaki durdurma denetiminde birakilir */
         }
 
         if (!bekledi) {
@@ -220,16 +218,17 @@ static int uretici_oge_ekle(Tampon *hedef,
             arg->bekleme_sayisi++;
             bekledi = 1;
             log_yaz(arg->log, LOG_BEKLEME, arg->tanim->ad,
-                    "Tampon %s dolu (%d/%d), bos yer icin kosul degiskeninde bekleniyor.",
+                    "Tampon %s dolu (%d/%d), kilit birakilip kosul degiskeninde bos yer bekleniyor.",
                     hedef->ad, hedef->sayac, hedef->kapasite);
+            /* Kayit bekleme boyunca bir kez yazilir; boylece bekleme yasi dogru olculur */
+            bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
+                                   -1, hedef_indis, BLOKE_DOLU);
         }
 
-        bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
-                               -1, hedef_indis, 1);
         (void)zaman_anlik_al(&bekle_bas);
         atomic_store_explicit(&hedef->sahip_is_parcacigi, -1, memory_order_release);
 
-        /* utils.c kosul degiskenleri CLOCK_MONOTONIC ile ilklendirildiginden ayni saati kullan */
+        /* Zaman asimi, kosul degiskeninin kullandigi KOSUL_SAATI ile hesaplanir */
         if (kosul_zaman_asimi_hesapla(&son_zaman,
                                       KOSUL_BEKLEME_ADIM_MS) == SONUC_BASARILI) {
             (void)pthread_cond_timedwait(&hedef->dolu_degil, &hedef->kilit,
@@ -246,17 +245,22 @@ static int uretici_oge_ekle(Tampon *hedef,
             kosul_bekleme_ms += gecen_ms;
             hedef->toplam_kosul_bekleme_ms += gecen_ms;
         }
+    }
 
+    if (bekledi) {
         bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi,
-                               hedef_indis, -1, 0);
+                               hedef_indis, -1, BLOKE_YOK);
+        log_yaz(arg->log, LOG_KILIT_ALMA, arg->tanim->ad,
+                "Tampon %s kilidi kosul beklemesi sonrasi yeniden alindi (bekleme=%.3f ms).",
+                hedef->ad, kosul_bekleme_ms);
     }
 
     /* Uyanma sonrasi durdurma bayragi etkinlestiyse eklemeden temiz cik */
     if (durdurma_bayragi_oku(arg->durdur_bayragi)) {
-        (void)tampon_kilit_birak(hedef);
-        bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi, -1, -1, 0);
         log_yaz(arg->log, LOG_KILIT_BIRAKMA, arg->tanim->ad,
                 "Durdurma nedeniyle tampon %s kilidi birakildi.", hedef->ad);
+        (void)tampon_kilit_birak(hedef);
+        bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi, -1, -1, 0);
         if (bekleme_ms_cikti != NULL) {
             *bekleme_ms_cikti = kilit_bekleme_ms + kosul_bekleme_ms;
         }
@@ -274,17 +278,18 @@ static int uretici_oge_ekle(Tampon *hedef,
     anlik_sayac = hedef->sayac;
     anlik_kapasite = hedef->kapasite;
 
-    /* Bekleyen bir tuketiciyi uyandir ve kilidi serbest birak */
-    (void)pthread_cond_signal(&hedef->bos_degil);
-    (void)tampon_kilit_birak(hedef);
-    bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi, -1, -1, 0);
-
+    /* Kayitlar kilit eldeyken yazilir; log sirasi gercek olay sirasiyla ayni kalir */
     log_yaz(arg->log, LOG_URETIM, arg->tanim->ad,
             "Oge=%d hedef=%s tamponuna eklendi (doluluk=%d/%d, bekleme=%.3f ms).",
             deger, hedef->ad, anlik_sayac, anlik_kapasite,
             kilit_bekleme_ms + kosul_bekleme_ms);
     log_yaz(arg->log, LOG_KILIT_BIRAKMA, arg->tanim->ad,
             "Tampon %s kilidi birakildi.", hedef->ad);
+
+    /* Bekleyen bir tuketiciyi uyandir ve kilidi serbest birak */
+    (void)pthread_cond_signal(&hedef->bos_degil);
+    (void)tampon_kilit_birak(hedef);
+    bekleme_kaydi_guncelle(arg->bekleme_kaydi, arg->bekleme_kilidi, -1, -1, 0);
 
     if (bekleme_ms_cikti != NULL) {
         *bekleme_ms_cikti = kilit_bekleme_ms + kosul_bekleme_ms;
