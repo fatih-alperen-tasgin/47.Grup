@@ -163,7 +163,35 @@ static void test_yapilandirma_ayristirici(void) {
     /* 5) Bozuk sozdizimi */
     hatali_cfg_dogrula("A[4]\nt:10\nP1>A\nA>C1\nA>C2\ngecersiz_satir\n");
 
-    /* 6) Olmayan dosya yolu */
+    /* 6) Yinelenen sure (t:) ve aralik tanimlari */
+    hatali_cfg_dogrula("A[4]\nt:10\nt:20\nP1>A\nA>C1\nA>C2\n");
+    hatali_cfg_dogrula("A[4]\nt:10\nP1>A\nA>C1\nA>C2\nP1:5\nP1:10\n");
+
+    /* 7) 512 bayti asan fiziksel satir */
+    {
+        char uzun_satir[600];
+        memset(uzun_satir, ' ', 550U);
+        memcpy(uzun_satir, "// ", 3U);
+        uzun_satir[550] = '\n';
+        uzun_satir[551] = '\0';
+        hatali_cfg_dogrula(uzun_satir);
+    }
+
+    /* 8) CSV icin guvenli olmayan karakterler iceren deney dosya adi */
+    {
+        const char *ozel_yol = "tests/_tmp_deney,ad test.cfg";
+        gecici_cfg_yaz(ozel_yol, "A[4]\nt:10\nP1>A\nA>C1\nA>C2\n");
+        yapilandirma_baslat(&yap);
+        sonuc = yapilandirma_yukle(ozel_yol, &yap);
+        (void)remove(ozel_yol);
+
+        assert(sonuc == SONUC_BASARILI);
+        assert(strchr(yap.deney_adi, ',') == NULL);
+        assert(strchr(yap.deney_adi, ' ') == NULL);
+        yapilandirma_yok_et(&yap);
+    }
+
+    /* 9) Olmayan dosya yolu */
     yapilandirma_baslat(&yap);
     assert(yapilandirma_yukle("tests/_olmayan_dosya_999.cfg", &yap) == SONUC_HATA);
 

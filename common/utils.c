@@ -181,6 +181,7 @@ static void deney_adi_cikar(const char *dosya_yolu, char *hedef, size_t hedef_bo
     const char *taban;
     const char *son_nokta;
     size_t uzunluk;
+    size_t i;
 
     if (hedef == NULL || hedef_boyut == 0) {
         return;
@@ -212,6 +213,14 @@ static void deney_adi_cikar(const char *dosya_yolu, char *hedef, size_t hedef_bo
 
     memcpy(hedef, taban, uzunluk);
     hedef[uzunluk] = '\0';
+
+    /* CSV sutunlarini bozabilecek karakterleri '_' ile guvenli hale getir */
+    for (i = 0; i < uzunluk; i++) {
+        unsigned char c = (unsigned char)hedef[i];
+        if (!isalnum(c) && c != '_' && c != '-') {
+            hedef[i] = '_';
+        }
+    }
 }
 
 /* Monotonic saate ek_ms ekleyerek zaman asimi hedefini hesaplar */
@@ -1003,6 +1012,11 @@ static int cfg_satir_ayristir(Yapilandirma *yap, char *satir, int satir_no) {
                         satir_no);
                 return SONUC_HATA;
             }
+            if (yap->sure_sn > 0) {
+                fprintf(stderr, "[HATA] Satir %d: Calisma suresi (t) birden fazla kez tanimlandi.\n",
+                        satir_no);
+                return SONUC_HATA;
+            }
             yap->sure_sn = deger;
             return SONUC_BASARILI;
         }
@@ -1021,6 +1035,11 @@ static int cfg_satir_ayristir(Yapilandirma *yap, char *satir, int satir_no) {
                         satir_no, sol);
                 return SONUC_HATA;
             }
+            if (uretici->aralik_tanimli) {
+                fprintf(stderr, "[HATA] Satir %d: Uretici '%s' araligi birden fazla kez tanimlandi.\n",
+                        satir_no, sol);
+                return SONUC_HATA;
+            }
             uretici->aralik_ms = deger;
             uretici->aralik_tanimli = 1;
             return SONUC_BASARILI;
@@ -1031,6 +1050,11 @@ static int cfg_satir_ayristir(Yapilandirma *yap, char *satir, int satir_no) {
                 yap_is_parcacigi_bul_veya_ekle(yap, sol, ROL_TUKETICI);
             if (tuketici == NULL) {
                 fprintf(stderr, "[HATA] Satir %d: Tuketici '%s' icin aralik atanamadi.\n",
+                        satir_no, sol);
+                return SONUC_HATA;
+            }
+            if (tuketici->aralik_tanimli) {
+                fprintf(stderr, "[HATA] Satir %d: Tuketici '%s' araligi birden fazla kez tanimlandi.\n",
                         satir_no, sol);
                 return SONUC_HATA;
             }
@@ -1142,6 +1166,14 @@ int yapilandirma_yukle(const char *dosya_yolu, Yapilandirma *yap) {
 
     while (fgets(satir, (int)sizeof(satir), dosya) != NULL) {
         satir_no++;
+        /* Tamponu dolduran ve '\n' ile bitmeyen fiziksel satirlari bolmeden reddet */
+        if (strchr(satir, '\n') == NULL && !feof(dosya)) {
+            fprintf(stderr, "[HATA] Satir %d: Satir uzunlugu izin verilen siniri (%d) asti.\n",
+                    satir_no, (int)sizeof(satir) - 1);
+            fclose(dosya);
+            yapilandirma_yok_et(yap);
+            return SONUC_HATA;
+        }
         if (cfg_satir_ayristir(yap, satir, satir_no) != SONUC_BASARILI) {
             fclose(dosya);
             yapilandirma_yok_et(yap);

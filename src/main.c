@@ -61,11 +61,10 @@ static volatile sig_atomic_t g_sinyal_yakalandi = 0;
 static volatile sig_atomic_t g_son_sinyal = 0;
 static atomic_int g_durdur_bayragi = 0;
 
-/* Async-signal-safe sinyal isleyici: yalnizca durdurma bayraklarini isaretler */
+/* Async-signal-safe sinyal isleyici: yalnizca sig_atomic_t bayraklarini isaretler */
 static void sinyal_isleyici(int sinyal_no) {
     g_son_sinyal = (sig_atomic_t)sinyal_no;
     g_sinyal_yakalandi = 1;
-    atomic_store_explicit(&g_durdur_bayragi, 1, memory_order_relaxed);
 }
 
 /* SIGINT ve SIGTERM sinyallerini guvenli kapanis isleyicisine baglar */
