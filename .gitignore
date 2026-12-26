@@ -4,3 +4,4 @@ logs/*.csv
 !logs/deney3_kilitlenme.log
 !logs/tum_deneyler_ozet.csv
 *.out
+/DURUM.md
