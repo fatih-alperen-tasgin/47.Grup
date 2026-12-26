@@ -1,0 +1,222 @@
+============================================================
+Yapilandirma Ozeti : deney3b_kurtarma
+Kaynak Dosya       : configs/deney3b_kurtarma.cfg
+Calisma Suresi     : 60 saniye
+Zit Kilit Modu     : acik (yapay kilitlenme)
+Kurtarma           : acik
+Tampon Sayisi      : 2
+  - Tampon A[5]
+  - Tampon B[5]
+Is Parcaciklari    : 9 (Uretici: 4, Tuketici: 5)
+  - P1 > A (10 ms)
+  - P2 > A (10 ms)
+  - P3 > B (10 ms)
+  - P4 > B (10 ms)
+  - A > C1 > B (10 ms)
+  - A > C2 > B (10 ms)
+  - A > C3 (10 ms)
+  - B > C4 > A (10 ms)
+  - B > C5 (10 ms)
+============================================================
+Deney 'deney3b_kurtarma' calisiyor (hedef sure: 60 saniye)...
+[11:56:22.255 | +000.243s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#1, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:22.497 | +000.485s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#2, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:22.732 | +000.719s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#3, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:22.958 | +000.946s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#4, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:23.202 | +001.189s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#5, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:23.449 | +001.436s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#6, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:23.910 | +001.898s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#7, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:24.145 | +002.133s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#8, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:24.389 | +002.376s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#9, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:24.628 | +002.616s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#10, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:24.871 | +002.859s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#11, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:25.107 | +003.095s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#12, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:25.593 | +003.581s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#13, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:25.826 | +003.814s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#14, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:26.064 | +004.052s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#15, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:26.307 | +004.294s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#16, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:26.545 | +004.533s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#17, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:26.777 | +004.765s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#18, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:27.018 | +005.006s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#19, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:27.252 | +005.239s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#20, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:27.491 | +005.479s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#21, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:27.727 | +005.715s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#22, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:27.958 | +005.946s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#23, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:28.193 | +006.180s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#24, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:28.662 | +006.650s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#25, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:29.137 | +007.125s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#26, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:29.381 | +007.368s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#27, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:29.836 | +007.824s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#28, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:30.077 | +008.065s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#29, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:30.319 | +008.307s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#30, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:31.276 | +009.263s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#31, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:31.993 | +009.980s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#32, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:32.459 | +010.447s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#33, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:32.700 | +010.687s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#34, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:32.929 | +010.917s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#35, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:33.169 | +011.156s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#36, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:33.411 | +011.398s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#37, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:33.659 | +011.647s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#38, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:33.902 | +011.890s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#39, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:34.142 | +012.130s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#40, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:34.385 | +012.372s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#41, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:34.618 | +012.605s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#42, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:35.092 | +013.080s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#43, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:35.336 | +013.324s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#44, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:35.811 | +013.799s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#45, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:36.046 | +014.034s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#46, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:36.284 | +014.272s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#47, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:36.520 | +014.508s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#48, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:36.762 | +014.750s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#49, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:37.237 | +015.224s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#50, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:37.473 | +015.461s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#51, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:37.713 | +015.701s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#52, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:38.392 | +016.379s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#53, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:38.622 | +016.610s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#54, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:38.855 | +016.843s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#55, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:39.322 | +017.309s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#56, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:39.555 | +017.543s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#57, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:39.795 | +017.783s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#58, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:40.033 | +018.021s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#59, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:40.275 | +018.263s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#60, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:40.966 | +018.954s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#61, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:41.200 | +019.188s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#62, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:41.686 | +019.674s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#63, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:41.923 | +019.911s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#64, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:42.166 | +020.154s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#65, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:42.645 | +020.632s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#66, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:43.126 | +021.114s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#67, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:43.596 | +021.584s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#68, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:43.837 | +021.825s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#69, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:44.319 | +022.306s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#70, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:44.561 | +022.549s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#71, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:44.797 | +022.785s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#72, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:45.029 | +023.016s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#73, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:45.498 | +023.486s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#74, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:45.740 | +023.727s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#75, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:45.976 | +023.963s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#76, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:46.212 | +024.200s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#77, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:46.673 | +024.661s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#78, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:46.923 | +024.911s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#79, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:47.162 | +025.150s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#80, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:47.400 | +025.388s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#81, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:47.633 | +025.621s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#82, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:47.867 | +025.855s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#83, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:48.111 | +026.099s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#84, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:48.581 | +026.568s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#85, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:49.053 | +027.041s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#86, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:49.761 | +027.749s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#87, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:49.996 | +027.983s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#88, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:50.230 | +028.218s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#89, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:50.467 | +028.455s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#90, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:50.948 | +028.936s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#91, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:51.663 | +029.651s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#92, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:51.903 | +029.891s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#93, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:52.140 | +030.128s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#94, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:52.607 | +030.595s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#95, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:53.078 | +031.066s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#96, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:53.546 | +031.533s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#97, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:54.246 | +032.234s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#98, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:54.481 | +032.468s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#99, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:54.974 | +032.961s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#100, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:55.210 | +033.198s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#101, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:55.452 | +033.439s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#102, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:55.689 | +033.677s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#103, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:55.924 | +033.912s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#104, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:56.401 | +034.389s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#105, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:56.876 | +034.863s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#106, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:57.110 | +035.098s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#107, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:57.361 | +035.348s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#108, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:57.611 | +035.599s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#109, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:57.852 | +035.839s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#110, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:58.098 | +036.086s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#111, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:58.812 | +036.799s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#112, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:56:59.052 | +037.039s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#113, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:59.292 | +037.279s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#114, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:59.531 | +037.518s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#115, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:59.772 | +037.759s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#116, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:00.017 | +038.005s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#117, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:00.265 | +038.252s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#118, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:00.494 | +038.481s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#119, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:00.731 | +038.719s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#120, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:00.962 | +038.950s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#121, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:01.430 | +039.418s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#122, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:01.912 | +039.900s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#123, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:02.150 | +040.138s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#124, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:02.374 | +040.362s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#125, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:02.610 | +040.598s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#126, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:02.852 | +040.840s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#127, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:03.322 | +041.310s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#128, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:03.556 | +041.543s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#129, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:03.793 | +041.780s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#130, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:04.027 | +042.014s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#131, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:04.741 | +042.729s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#132, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:04.983 | +042.970s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#133, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:05.227 | +043.215s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#134, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:05.700 | +043.688s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#135, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:05.943 | +043.930s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#136, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:06.179 | +044.167s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#137, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:06.411 | +044.399s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#138, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:06.657 | +044.645s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#139, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:06.887 | +044.875s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#140, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:07.132 | +045.119s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#141, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:07.603 | +045.591s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#142, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:08.088 | +046.075s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#143, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:08.326 | +046.314s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#144, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:08.560 | +046.548s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#145, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:09.029 | +047.016s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#146, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:09.507 | +047.495s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#147, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:09.739 | +047.727s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#148, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:09.975 | +047.962s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#149, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:10.198 | +048.186s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#150, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:10.433 | +048.421s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#151, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:10.662 | +048.649s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#152, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:10.897 | +048.885s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#153, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:11.371 | +049.359s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#154, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:11.608 | +049.596s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#155, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:11.848 | +049.836s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#156, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:12.086 | +050.074s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#157, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:12.320 | +050.308s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#158, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:12.555 | +050.543s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#159, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:12.785 | +050.773s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#160, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:13.018 | +051.005s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#161, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:13.251 | +051.239s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#162, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:13.484 | +051.471s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#163, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:13.964 | +051.951s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#164, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:14.206 | +052.193s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#165, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:14.443 | +052.431s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#166, dugum=2, bloke=8): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:14.689 | +052.677s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#167, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:15.151 | +053.139s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#168, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:15.626 | +053.613s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#169, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:15.862 | +053.850s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#170, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:16.097 | +054.085s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#171, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:16.341 | +054.328s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#172, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:16.577 | +054.565s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#173, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:16.824 | +054.812s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#174, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:17.067 | +055.055s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#175, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:18.691 | +056.678s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#176, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:19.173 | +057.161s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#177, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:57:19.639 | +057.627s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#178, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:20.351 | +058.339s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#179, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:21.074 | +059.062s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#180, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:21.322 | +059.309s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#181, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:21.556 | +059.543s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#182, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:57:21.795 | +059.782s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#183, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+============================================================
+Performans Ozeti          : deney3b_kurtarma
+Gecen Sure                : 60.033 saniye
+Toplam Uretilen Oge       : 5659 (Verim: 94.26 oge/sn)
+Toplam Tuketilen Oge      : 5650 (Verim: 94.11 oge/sn)
+Kilit Alma / Cekisme      : 11313 / 4954
+Toplam Bekleme Sayisi     : 10251
+Ortalama Bekleme Suresi   : 42.2491 ms
+Toplam Bloke Olma Suresi  : 433095.421 ms
+Kilitlenme Sayisi/Sikligi : 183 (182.899 / dk, 3.04832 / sn)
+Bloke Is Parcacigi Sayisi : 6
+CPU Kullanimi             : %1.52 (tek cekirdege gore)
+============================================================
+Cikti Dosyalari:
+  - Log dosyasi         : logs/deney3b_kurtarma.log
+  - Deney ozet CSV      : logs/deney3b_kurtarma.csv
+  - Tampon detay CSV    : logs/deney3b_kurtarma_tamponlar.csv
+  - Birlesik ozet CSV   : logs/tum_deneyler_ozet.csv

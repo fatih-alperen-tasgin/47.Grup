@@ -2,6 +2,8 @@
 Yapilandirma Ozeti : deney2_yuksek_yuk
 Kaynak Dosya       : configs/deney2_yuksek_yuk.cfg
 Calisma Suresi     : 60 saniye
+Zit Kilit Modu     : kapali
+Kurtarma           : kapali
 Tampon Sayisi      : 1
   - Tampon A[20]
 Is Parcaciklari    : 20 (Uretici: 10, Tuketici: 10)
@@ -29,15 +31,16 @@ Is Parcaciklari    : 20 (Uretici: 10, Tuketici: 10)
 Deney 'deney2_yuksek_yuk' calisiyor (hedef sure: 60 saniye)...
 ============================================================
 Performans Ozeti          : deney2_yuksek_yuk
-Gecen Sure                : 60.019 saniye
-Toplam Uretilen Oge       : 58348 (Verim: 972.16 oge/sn)
-Toplam Tuketilen Oge      : 58342 (Verim: 972.06 oge/sn)
-Kilit Alma / Cekisme      : 116690 / 5706
-Toplam Bekleme Sayisi     : 6670
-Ortalama Bekleme Suresi   : 1.2863 ms
-Toplam Bloke Olma Suresi  : 8579.699 ms
+Gecen Sure                : 60.039 saniye
+Toplam Uretilen Oge       : 50096 (Verim: 834.39 oge/sn)
+Toplam Tuketilen Oge      : 50079 (Verim: 834.11 oge/sn)
+Kilit Alma / Cekisme      : 100175 / 49205
+Toplam Bekleme Sayisi     : 50805
+Ortalama Bekleme Suresi   : 0.0787 ms
+Toplam Bloke Olma Suresi  : 4000.023 ms
 Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
 Bloke Is Parcacigi Sayisi : 0
+CPU Kullanimi             : %6.56 (tek cekirdege gore)
 ============================================================
 Cikti Dosyalari:
   - Log dosyasi         : logs/deney2_yuksek_yuk.log

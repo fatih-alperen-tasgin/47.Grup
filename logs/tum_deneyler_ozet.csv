@@ -1,0 +1,7 @@
+deney_adi,gecen_sure_sn,toplam_uretilen,toplam_tuketilen,uretim_verimi_sn,tuketim_verimi_sn,toplam_kilit_alma,toplam_kilit_cekisme,toplam_bekleme_sayisi,ortalama_bekleme_ms,toplam_bloke_suresi_ms,kilitlenme_sayisi,kilitlenme_sikligi_sn,kilitlenme_sikligi_dk,bloke_is_parcacigi_sayisi,cpu_kullanimi_yuzde
+deney1_dusuk_yuk,60.028,9929,9923,165.407,165.307,19852,2071,2287,0.1147,262.424,0,0.00000,0.000,1,1.090
+deney2_yuksek_yuk,60.039,50096,50079,834.394,834.110,100175,49205,50805,0.0787,4000.023,0,0.00000,0.000,0,6.564
+deney3_kilitlenme,60.052,3,2,0.050,0.033,6,12,14,38593.6949,540311.729,1,0.01665,0.999,9,0.963
+deney3b_kurtarma,60.033,5659,5650,94.265,94.115,11313,4954,10251,42.2491,433095.421,183,3.04832,182.899,6,1.522
+deney4_darbogaz,60.079,4037,4037,67.195,67.195,8083,773,4769,115.7654,552085.222,0,0.00000,0.000,10,1.050
+deney5_dongusel_bagimlilik,60.030,2507,2507,41.762,41.762,5023,101,2614,218.1127,570146.644,0,0.00000,0.000,10,0.765

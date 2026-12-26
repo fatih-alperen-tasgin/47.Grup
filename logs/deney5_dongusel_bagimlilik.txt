@@ -2,6 +2,8 @@
 Yapilandirma Ozeti : deney5_dongusel_bagimlilik
 Kaynak Dosya       : configs/deney5_dongusel_bagimlilik.cfg
 Calisma Suresi     : 60 saniye
+Zit Kilit Modu     : kapali
+Kurtarma           : kapali
 Tampon Sayisi      : 2
   - Tampon A[5]
   - Tampon B[5]
@@ -20,18 +22,18 @@ Is Parcaciklari    : 12 (Uretici: 2, Tuketici: 10)
   - A > C10 (10 ms)
 ============================================================
 Deney 'deney5_dongusel_bagimlilik' calisiyor (hedef sure: 60 saniye)...
-[02:01:08.052 | +000.406s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#1, dugum=2, bloke=12): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
 ============================================================
 Performans Ozeti          : deney5_dongusel_bagimlilik
-Gecen Sure                : 60.041 saniye
-Toplam Uretilen Oge       : 21 (Verim: 0.35 oge/sn)
-Toplam Tuketilen Oge      : 21 (Verim: 0.35 oge/sn)
-Kilit Alma / Cekisme      : 50 / 11
-Toplam Bekleme Sayisi     : 38
-Ortalama Bekleme Suresi   : 18937.5011 ms
-Toplam Bloke Olma Suresi  : 719625.041 ms
-Kilitlenme Sayisi/Sikligi : 1 (0.999 / dk, 0.01666 / sn)
-Bloke Is Parcacigi Sayisi : 12
+Gecen Sure                : 60.030 saniye
+Toplam Uretilen Oge       : 2507 (Verim: 41.76 oge/sn)
+Toplam Tuketilen Oge      : 2507 (Verim: 41.76 oge/sn)
+Kilit Alma / Cekisme      : 5023 / 101
+Toplam Bekleme Sayisi     : 2614
+Ortalama Bekleme Suresi   : 218.1127 ms
+Toplam Bloke Olma Suresi  : 570146.644 ms
+Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
+Bloke Is Parcacigi Sayisi : 10
+CPU Kullanimi             : %0.77 (tek cekirdege gore)
 ============================================================
 Cikti Dosyalari:
   - Log dosyasi         : logs/deney5_dongusel_bagimlilik.log

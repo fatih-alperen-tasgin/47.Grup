@@ -1,0 +1,126 @@
+[11:55:21.943 | +000.000s] [BILGI        ] [ANA     ] Deney baslatiliyor: ad=deney3_kilitlenme, sure=60 sn, tampon=2, is_parcacigi=9.
+[11:55:21.944 | +000.000s] [BILGI        ] [P1      ] Uretici baslatildi (hedef=A[5], aralik=10 ms).
+[11:55:21.944 | +000.000s] [KILIT_ALMA   ] [P1      ] Tampon A kilidi alindi (bekleme=0.000 ms).
+[11:55:21.944 | +000.000s] [BILGI        ] [P2      ] Uretici baslatildi (hedef=A[5], aralik=10 ms).
+[11:55:21.944 | +000.001s] [BEKLEME      ] [P2      ] Tampon A kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.944 | +000.001s] [BILGI        ] [C1      ] Zincir tuketicisi baslatildi (A[5] > C1 > B[5], islem=10 ms).
+[11:55:21.944 | +000.001s] [BILGI        ] [C2      ] Zincir tuketicisi baslatildi (A[5] > C2 > B[5], islem=10 ms).
+[11:55:21.944 | +000.001s] [BEKLEME      ] [C2      ] Tampon A kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.944 | +000.001s] [BILGI        ] [C4      ] Zincir tuketicisi baslatildi (B[5] > C4 > A[5], islem=10 ms).
+[11:55:21.944 | +000.001s] [BILGI        ] [C5      ] Zincir tuketicisi baslatildi (B[5] > C5 > A[5], islem=10 ms).
+[11:55:21.944 | +000.001s] [BEKLEME      ] [C5      ] Tampon B kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.944 | +000.000s] [BILGI        ] [P4      ] Uretici baslatildi (hedef=B[5], aralik=10 ms).
+[11:55:21.944 | +000.001s] [BEKLEME      ] [P4      ] Tampon B kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.944 | +000.000s] [URETIM       ] [P1      ] Oge=1000001 hedef=A tamponuna eklendi (doluluk=1/5, bekleme=0.000 ms).
+[11:55:21.944 | +000.000s] [BILGI        ] [P3      ] Uretici baslatildi (hedef=B[5], aralik=10 ms).
+[11:55:21.944 | +000.001s] [BEKLEME      ] [P3      ] Tampon B kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.944 | +000.001s] [BEKLEME      ] [C1      ] Tampon A kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.944 | +000.001s] [BILGI        ] [IZLEYICI] Kilitlenme izleyicisi baslatildi (is_parcacigi=9, tampon=2, aralik=200 ms).
+[11:55:21.944 | +000.001s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=3 donem_oran=0.0% toplam_oran=0.0% toplam_kilit_bekleme=0.00 ms (bloke=6, uzun_bloke=0, maks_bekleme=0.1 ms).
+[11:55:21.944 | +000.001s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=3 donem_oran=0.0% toplam_oran=0.0% toplam_kilit_bekleme=0.00 ms (bloke=6, uzun_bloke=0, maks_bekleme=0.1 ms).
+[11:55:21.944 | +000.001s] [BILGI        ] [C3      ] Zincir tuketicisi baslatildi (A[5] > C3 > B[5], islem=10 ms).
+[11:55:21.944 | +000.001s] [BEKLEME      ] [C3      ] Tampon A kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.944 | +000.001s] [KILIT_BIRAKMA] [P1      ] Tampon A kilidi birakildi.
+[11:55:21.944 | +000.001s] [KILIT_ALMA   ] [C4      ] Tampon B kilidi alindi (bekleme=0.000 ms).
+[11:55:21.944 | +000.001s] [BEKLEME      ] [C4      ] Tampon B bos (0/5), kilit birakilip kosul degiskeninde oge bekleniyor.
+[11:55:21.945 | +000.002s] [KILIT_ALMA   ] [C5      ] Tampon B kilidi alindi (bekleme=1.204 ms).
+[11:55:21.945 | +000.002s] [KILIT_ALMA   ] [P2      ] Tampon A kilidi alindi (bekleme=1.269 ms).
+[11:55:21.945 | +000.002s] [BEKLEME      ] [C5      ] Tampon B bos (0/5), kilit birakilip kosul degiskeninde oge bekleniyor.
+[11:55:21.945 | +000.002s] [URETIM       ] [P2      ] Oge=2000001 hedef=A tamponuna eklendi (doluluk=2/5, bekleme=1.269 ms).
+[11:55:21.945 | +000.002s] [KILIT_BIRAKMA] [P2      ] Tampon A kilidi birakildi.
+[11:55:21.945 | +000.002s] [KILIT_ALMA   ] [C2      ] Tampon A kilidi alindi (bekleme=1.267 ms).
+[11:55:21.945 | +000.002s] [TUKETIM      ] [C2      ] Oge=1000001 kaynak=A tamponundan alindi (doluluk=1/5, bekleme=1.267 ms).
+[11:55:21.945 | +000.002s] [KILIT_ALMA   ] [P3      ] Tampon B kilidi alindi (bekleme=1.205 ms).
+[11:55:21.945 | +000.002s] [URETIM       ] [P3      ] Oge=3000001 hedef=B tamponuna eklendi (doluluk=1/5, bekleme=1.205 ms).
+[11:55:21.945 | +000.002s] [KILIT_BIRAKMA] [P3      ] Tampon B kilidi birakildi.
+[11:55:21.945 | +000.002s] [KILIT_ALMA   ] [C4      ] Tampon B kilidi kosul beklemesi sonrasi yeniden alindi (bekleme=1.145 ms).
+[11:55:21.945 | +000.002s] [TUKETIM      ] [C4      ] Oge=3000001 kaynak=B tamponundan alindi (doluluk=0/5, bekleme=1.145 ms).
+[11:55:21.956 | +000.013s] [BEKLEME      ] [P1      ] Tampon A kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.958 | +000.014s] [BEKLEME      ] [C4      ] Tampon A kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.958 | +000.014s] [BEKLEME      ] [P2      ] Tampon A kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.958 | +000.014s] [BEKLEME      ] [P3      ] Tampon B kilidi mesgul, erisim icin bekleniyor.
+[11:55:21.958 | +000.014s] [BEKLEME      ] [C2      ] Tampon B kilidi mesgul, erisim icin bekleniyor.
+[11:55:22.184 | +000.241s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#1, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:55:24.070 | +002.127s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=2126.3 ms).
+[11:55:24.070 | +002.127s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=2126.3 ms).
+[11:55:26.205 | +004.261s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=4260.7 ms).
+[11:55:26.205 | +004.261s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=4260.7 ms).
+[11:55:27.392 | +005.449s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:55:28.350 | +006.407s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=6406.1 ms).
+[11:55:28.350 | +006.407s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=6406.1 ms).
+[11:55:30.489 | +008.546s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=8545.0 ms).
+[11:55:30.489 | +008.546s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=8545.0 ms).
+[11:55:32.420 | +010.476s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:55:32.652 | +010.708s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=10707.7 ms).
+[11:55:32.652 | +010.708s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=10707.7 ms).
+[11:55:34.776 | +012.833s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=12832.4 ms).
+[11:55:34.776 | +012.833s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=12832.4 ms).
+[11:55:36.923 | +014.979s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=14978.9 ms).
+[11:55:36.923 | +014.980s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=14978.9 ms).
+[11:55:37.642 | +015.699s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:55:39.059 | +017.115s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=17114.8 ms).
+[11:55:39.059 | +017.115s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=17114.8 ms).
+[11:55:41.188 | +019.245s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=19244.3 ms).
+[11:55:41.188 | +019.245s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=19244.3 ms).
+[11:55:42.856 | +020.912s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:55:43.333 | +021.389s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=21388.8 ms).
+[11:55:43.333 | +021.389s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=21388.8 ms).
+[11:55:45.493 | +023.549s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=23548.8 ms).
+[11:55:45.493 | +023.549s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=23548.8 ms).
+[11:55:47.637 | +025.694s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=25693.4 ms).
+[11:55:47.637 | +025.694s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=25693.4 ms).
+[11:55:47.872 | +025.929s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:55:49.758 | +027.815s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=27814.4 ms).
+[11:55:49.759 | +027.815s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=27814.4 ms).
+[11:55:51.894 | +029.951s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=29949.9 ms).
+[11:55:51.894 | +029.951s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=29949.9 ms).
+[11:55:53.085 | +031.142s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:55:54.035 | +032.092s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=32091.0 ms).
+[11:55:54.035 | +032.092s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=32091.0 ms).
+[11:55:56.162 | +034.219s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=34218.5 ms).
+[11:55:56.163 | +034.219s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=34218.5 ms).
+[11:55:58.292 | +036.349s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=36348.4 ms).
+[11:55:58.292 | +036.349s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=36348.4 ms).
+[11:55:58.292 | +036.349s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:00.418 | +038.475s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=38474.3 ms).
+[11:56:00.421 | +038.477s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=38474.3 ms).
+[11:56:02.568 | +040.625s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=40624.2 ms).
+[11:56:02.568 | +040.625s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=40624.2 ms).
+[11:56:03.521 | +041.577s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:04.715 | +042.771s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=42770.7 ms).
+[11:56:04.715 | +042.771s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=42770.7 ms).
+[11:56:06.874 | +044.930s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=44929.7 ms).
+[11:56:06.874 | +044.930s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=44929.7 ms).
+[11:56:08.540 | +046.596s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:09.011 | +047.067s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=47066.7 ms).
+[11:56:09.011 | +047.067s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=47066.7 ms).
+[11:56:11.146 | +049.203s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=49202.1 ms).
+[11:56:11.146 | +049.203s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=49202.1 ms).
+[11:56:13.281 | +051.338s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=51337.1 ms).
+[11:56:13.281 | +051.338s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=51337.1 ms).
+[11:56:13.755 | +051.812s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:15.400 | +053.457s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=53456.5 ms).
+[11:56:15.400 | +053.457s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=53456.5 ms).
+[11:56:17.523 | +055.579s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=55578.8 ms).
+[11:56:17.523 | +055.579s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=55578.8 ms).
+[11:56:18.970 | +057.027s] [BILGI        ] [IZLEYICI] Kilitlenme durumu devam ediyor (olay=#1, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
+[11:56:19.686 | +057.742s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=57741.8 ms).
+[11:56:19.686 | +057.742s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=57741.8 ms).
+[11:56:21.825 | +059.882s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=A bekleyen=5 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.54 ms (bloke=9, uzun_bloke=9, maks_bekleme=59881.5 ms).
+[11:56:21.825 | +059.882s] [BILGI        ] [IZLEYICI] Kaynak cekismesi: tampon=B bekleyen=4 donem_oran=0.0% toplam_oran=66.7% toplam_kilit_bekleme=2.41 ms (bloke=9, uzun_bloke=9, maks_bekleme=59881.5 ms).
+[11:56:21.978 | +060.034s] [BILGI        ] [ANA     ] Hedef calisma suresi (60 sn) tamamlandi; temiz kapanis baslatiliyor.
+[11:56:21.980 | +060.036s] [KILIT_BIRAKMA] [C2      ] Kaynak tampon A kilidi birakildi (aktarim bitti).
+[11:56:21.980 | +060.036s] [BILGI        ] [C2      ] Tuketici temiz cikti (tuketilen=1, aktarilan=0, verim=0.02 oge/sn, bekleme=2, ort_bekleme=30011.703 ms).
+[11:56:21.983 | +060.040s] [BILGI        ] [P1      ] Uretici temiz cikti (uretilen=1, verim=0.02 oge/sn, bekleme=1, ort_bekleme=60026.943 ms).
+[11:56:21.983 | +060.040s] [BILGI        ] [C1      ] Tuketici temiz cikti (tuketilen=0, aktarilan=0, verim=0.00 oge/sn, bekleme=1, ort_bekleme=60039.363 ms).
+[11:56:21.983 | +060.040s] [BILGI        ] [P3      ] Uretici temiz cikti (uretilen=1, verim=0.02 oge/sn, bekleme=2, ort_bekleme=30013.397 ms).
+[11:56:21.986 | +060.042s] [BILGI        ] [P4      ] Uretici temiz cikti (uretilen=0, verim=0.00 oge/sn, bekleme=1, ort_bekleme=60041.803 ms).
+[11:56:21.987 | +060.044s] [BILGI        ] [C3      ] Tuketici temiz cikti (tuketilen=0, aktarilan=0, verim=0.00 oge/sn, bekleme=1, ort_bekleme=60042.979 ms).
+[11:56:21.987 | +060.044s] [BILGI        ] [P2      ] Uretici temiz cikti (uretilen=1, verim=0.02 oge/sn, bekleme=2, ort_bekleme=30015.316 ms).
+[11:56:21.990 | +060.047s] [KILIT_BIRAKMA] [C4      ] Kaynak tampon B kilidi birakildi (aktarim bitti).
+[11:56:21.990 | +060.047s] [BILGI        ] [C4      ] Tuketici temiz cikti (tuketilen=1, aktarilan=0, verim=0.02 oge/sn, bekleme=2, ort_bekleme=30016.821 ms).
+[11:56:21.990 | +060.047s] [KILIT_ALMA   ] [C5      ] Tampon B kilidi kosul beklemesi sonrasi yeniden alindi (bekleme=60044.964 ms).
+[11:56:21.990 | +060.047s] [KILIT_BIRAKMA] [C5      ] Durdurma nedeniyle tampon B kilidi birakildi.
+[11:56:21.990 | +060.047s] [BILGI        ] [C5      ] Tuketici temiz cikti (tuketilen=0, aktarilan=0, verim=0.00 oge/sn, bekleme=2, ort_bekleme=30023.084 ms).
+[11:56:21.996 | +060.052s] [BILGI        ] [IZLEYICI] Kilitlenme izleyicisi temiz cikti (tarama=253, kilitlenme=1, siklik=1.00/dk, cekisme_uyari=58, son_bloke=9, maks_bloke=9).
+[11:56:21.997 | +060.053s] [BILGI        ] [ANA     ] Deney tamamlandi: sure=60.052 sn, uretilen=3, tuketilen=2, kilitlenme=1, bloke=9.

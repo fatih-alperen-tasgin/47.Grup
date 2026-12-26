@@ -2,6 +2,8 @@
 Yapilandirma Ozeti : deney1_dusuk_yuk
 Kaynak Dosya       : configs/deney1_dusuk_yuk.cfg
 Calisma Suresi     : 60 saniye
+Zit Kilit Modu     : kapali
+Kurtarma           : kapali
 Tampon Sayisi      : 1
   - Tampon A[6]
 Is Parcaciklari    : 4 (Uretici: 2, Tuketici: 2)
@@ -13,15 +15,16 @@ Is Parcaciklari    : 4 (Uretici: 2, Tuketici: 2)
 Deney 'deney1_dusuk_yuk' calisiyor (hedef sure: 60 saniye)...
 ============================================================
 Performans Ozeti          : deney1_dusuk_yuk
-Gecen Sure                : 60.016 saniye
-Toplam Uretilen Oge       : 11501 (Verim: 191.63 oge/sn)
-Toplam Tuketilen Oge      : 11501 (Verim: 191.63 oge/sn)
-Kilit Alma / Cekisme      : 23002 / 567
-Toplam Bekleme Sayisi     : 845
-Ortalama Bekleme Suresi   : 1.1243 ms
-Toplam Bloke Olma Suresi  : 950.023 ms
+Gecen Sure                : 60.028 saniye
+Toplam Uretilen Oge       : 9929 (Verim: 165.41 oge/sn)
+Toplam Tuketilen Oge      : 9923 (Verim: 165.31 oge/sn)
+Kilit Alma / Cekisme      : 19852 / 2071
+Toplam Bekleme Sayisi     : 2287
+Ortalama Bekleme Suresi   : 0.1147 ms
+Toplam Bloke Olma Suresi  : 262.424 ms
 Kilitlenme Sayisi/Sikligi : 0 (0.000 / dk, 0.00000 / sn)
-Bloke Is Parcacigi Sayisi : 0
+Bloke Is Parcacigi Sayisi : 1
+CPU Kullanimi             : %1.09 (tek cekirdege gore)
 ============================================================
 Cikti Dosyalari:
   - Log dosyasi         : logs/deney1_dusuk_yuk.log

@@ -2,6 +2,8 @@
 Yapilandirma Ozeti : deney3_kilitlenme
 Kaynak Dosya       : configs/deney3_kilitlenme.cfg
 Calisma Suresi     : 60 saniye
+Zit Kilit Modu     : acik (yapay kilitlenme)
+Kurtarma           : kapali
 Tampon Sayisi      : 2
   - Tampon A[5]
   - Tampon B[5]
@@ -17,18 +19,19 @@ Is Parcaciklari    : 9 (Uretici: 4, Tuketici: 5)
   - B > C5 > A (10 ms)
 ============================================================
 Deney 'deney3_kilitlenme' calisiyor (hedef sure: 60 saniye)...
-[01:59:07.726 | +000.203s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#1, dugum=2, bloke=9): C1(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C1
+[11:55:22.184 | +000.241s] [KILITLENME   ] [IZLEYICI] Dongusel bekleme tespit edildi (olay=#1, dugum=2, bloke=9): C2(tutan:A,bekleyen:B) -> C4(tutan:B,bekleyen:A) -> C2
 ============================================================
 Performans Ozeti          : deney3_kilitlenme
-Gecen Sure                : 60.047 saniye
-Toplam Uretilen Oge       : 4 (Verim: 0.07 oge/sn)
+Gecen Sure                : 60.052 saniye
+Toplam Uretilen Oge       : 3 (Verim: 0.05 oge/sn)
 Toplam Tuketilen Oge      : 2 (Verim: 0.03 oge/sn)
-Kilit Alma / Cekisme      : 6 / 9
-Toplam Bekleme Sayisi     : 9
-Ortalama Bekleme Suresi   : 60028.6101 ms
-Toplam Bloke Olma Suresi  : 540257.491 ms
+Kilit Alma / Cekisme      : 6 / 12
+Toplam Bekleme Sayisi     : 14
+Ortalama Bekleme Suresi   : 38593.6949 ms
+Toplam Bloke Olma Suresi  : 540311.729 ms
 Kilitlenme Sayisi/Sikligi : 1 (0.999 / dk, 0.01665 / sn)
 Bloke Is Parcacigi Sayisi : 9
+CPU Kullanimi             : %0.96 (tek cekirdege gore)
 ============================================================
 Cikti Dosyalari:
   - Log dosyasi         : logs/deney3_kilitlenme.log
