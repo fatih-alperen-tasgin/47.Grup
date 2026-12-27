@@ -14,8 +14,7 @@ C11 ve POSIX `pthread` kullanılarak geliştirilen, `.cfg` dosyalarından yapıl
 ├── logs/             # Terminal kanıt çıktıları (.txt) ve üretilen .log/.csv dosyaları
 ├── docs/             # DENEY_ANALIZI.md, grafikler/ ve teknik rapor (REPORT.pdf, 6–10 sayfa, kodsuz)
 ├── MIMARI.md         # Mimari tasarım özeti
-├── KARARLAR.md       # Teknik kararlar ve gerekçeleri
-└── DURUM.md          # Proje ve teslim durumu
+└── KARARLAR.md       # Teknik kararlar ve gerekçeleri
 ```
 
 ## Derleme ve Çalıştırma
@@ -56,8 +55,8 @@ Grafikler ve yorumlar: [docs/DENEY_ANALIZI.md](docs/DENEY_ANALIZI.md)
 
 Her koşum sonunda `logs/` klasörüne ham olay logu (`.log`), deney özet CSV (`.csv`), tampon detay CSV (`*_tamponlar.csv`) ve birleşik özet CSV (`tum_deneyler_ozet.csv`) yazılır.
 
-## Ekip ve Teslim Durumu
+## Ekip ve Görev Dağılımı
 
-- **1. Üye (Fatih Alperen Taşgın):** Çekirdek C modülleri, `CLOCK_MONOTONIC` senkronizasyon, `metrik_kilidi` / `<stdatomic.h>` iyileştirmeleri ve 5 deney doğrulaması.
-- **2. Üye:** Deney doğrulama ve bulunan sorunların düzeltilmesi, CSV grafik üretimi ve deney karşılaştırma analizi (`docs/DENEY_ANALIZI.md`).
-- **3. Üye:** Rapor (`docs/REPORT.pdf`, 6–10 sayfa, kodsuz), GitHub erişim ve SABİS teslim kontrolü.
+- **1. Üye (Fatih Alperen Taşğın):** Çekirdek C modülleri, `CLOCK_MONOTONIC` senkronizasyon, `metrik_kilidi` / `<stdatomic.h>` iyileştirmeleri ve 5 deney doğrulaması.
+- **2. Üye (Buğrahan Akın):** Deney doğrulama ve bulunan sorunların düzeltilmesi, CSV grafik üretimi ve deney karşılaştırma analizi (`docs/DENEY_ANALIZI.md`).
+- **3. Üye (Muhammed Emin Deniz):** Rapor (`docs/REPORT.pdf`, 6–10 sayfa, kodsuz), GitHub erişim ve SABİS teslim kontrolü.
